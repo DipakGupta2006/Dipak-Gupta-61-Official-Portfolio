@@ -260,6 +260,31 @@ header {
     gap: .9rem !important
 }
 
+.hero-cta .btn:nth-of-type(1) {
+    background: #ffe999;
+    color: var(--ink)
+}
+
+.hero-cta .btn:nth-of-type(2) {
+    background: #ffd6e7;
+    color: var(--ink)
+}
+
+.hero-cta .btn:nth-of-type(3) {
+    background: #c4f1d8;
+    color: var(--ink)
+}
+
+.hero-cta .btn:nth-of-type(4) {
+    background: #ffd0c2;
+    color: var(--ink)
+}
+
+.hero-cta .btn:nth-of-type(5) {
+    background: #e8d7ff;
+    color: var(--ink)
+}
+
 /* buttons */
 .btn {
     padding: 12px 26px;
@@ -626,19 +651,161 @@ header {
 }
 
 .contact-info {
-    padding: 2.4rem;
+    padding: 1.9rem 2.2rem;
     background: var(--blue);
-    color: #fff
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+}
+
+.contact-status {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 13px;
+    margin-bottom: 1rem;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: .8rem;
+    font-weight: 700;
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.contact-status i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #18c964;
+    box-shadow: 0 0 0 3px rgba(24, 201, 100, .28);
 }
 
 .contact-info h3 {
-    font-size: 2.4rem;
-    margin-bottom: 1rem
+    font-size: 2.2rem;
+    margin-bottom: .75rem
 }
 
 .contact-info p {
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
     opacity: .92
+}
+
+.contact-details {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: .7rem;
+}
+
+.contact-detail-card {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    padding: .65rem .9rem;
+    border-radius: 12px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+.contact-detail-card:hover,
+.contact-detail-card:focus-visible {
+    background: var(--sun);
+    transform: translate(-1px, -2px);
+    box-shadow: 4px 5px 0 var(--ink);
+}
+
+.contact-detail-card:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+}
+
+.contact-detail-icon {
+    flex: 0 0 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 2px solid var(--ink);
+    background: var(--bg-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.contact-detail-card:hover .contact-detail-icon {
+    background: var(--paper);
+}
+
+.contact-detail-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.contact-detail-text small {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary);
+}
+
+.contact-detail-text strong {
+    font-size: .95rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.contact-detail-arrow {
+    margin-left: auto;
+    font-size: .85rem;
+    opacity: .65;
+    transition: transform .16s ease, opacity .16s ease;
+}
+
+.contact-detail-card:hover .contact-detail-arrow {
+    opacity: 1;
+    transform: translate(2px, -2px);
+}
+
+.contact-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem 1rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1.5px dashed rgba(255, 255, 255, .42);
+    font-size: .84rem;
+    font-weight: 600;
+    opacity: .92;
+}
+
+.contact-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+@media (max-width: 480px) {
+    .contact-info {
+        padding: 1.7rem 1.35rem;
+    }
+
+    .contact-info h3 {
+        font-size: 1.95rem;
+    }
+
+    .contact-detail-text strong {
+        font-size: .86rem;
+    }
 }
 
 .social-links {
@@ -1437,7 +1604,8 @@ footer {
 
 /* ===== Contact: running form editor ===== */
 .contact-form.contact-editor {
-    display: block;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     padding: 0;
     overflow: hidden;
@@ -1476,6 +1644,7 @@ footer {
 }
 
 .contact-code-body {
+    flex: 1 0 auto;
     padding: 1.1rem .7rem;
     color: #e9edf3;
     font: .86rem/1.65 'JetBrains Mono', monospace;
@@ -1543,7 +1712,7 @@ footer {
 }
 
 .contact-code-content textarea {
-    min-height: 145px;
+    min-height: 125px;
     resize: vertical;
     border: 0;
     font: 500 1rem/1.5 var(--body);
@@ -1624,5 +1793,670 @@ footer {
 
     .contact-editor .submit-btn {
         align-self: flex-start;
+    }
+}
+
+/* ===== Radial Semicircle Quick Links Dock ===== */
+.radial-dock {
+    --dock-x: 100vw;
+    --dock-y: 50vh;
+    --dock-size: 188px;
+    --dock-glass-r: 80px;
+    --dock-orbit-r: 58px;
+    --dock-btn-closed: 64px;
+    --dock-btn-size: 46px;
+    --dock-item-size: 34px;
+    --dock-open-margin: 22px;
+    --wheel-duration: 1.25s;
+    --wheel-ease: cubic-bezier(0.33, 1, 0.68, 1);
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--dock-size);
+    height: var(--dock-size);
+    transform: translate3d(var(--dock-x), var(--dock-y), 0) translate(-50%, -50%);
+    transition: none;
+    z-index: 950;
+    pointer-events: none;
+}
+
+.radial-dock.is-ready {
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.radial-dock.is-dragging {
+    transition: none !important;
+}
+
+.radial-wheel {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s linear 0.52s;
+}
+
+.radial-dock.is-open .radial-wheel {
+    visibility: visible;
+    transition: visibility 0s linear 0s;
+}
+
+/* Transparent frosted glass so colors behind show through blurred */
+.radial-backdrop {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 85.106%;
+    height: 85.106%;
+    border-radius: 50%;
+    background: rgba(16, 19, 26, 0.22);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 12px 32px rgba(16, 19, 26, 0.22);
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        transform 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease;
+}
+
+.radial-dock.is-open .radial-backdrop {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* SVG outer border arc sweeps anticlockwise (right side) or clockwise (left side) from 12 o'clock */
+.radial-track {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(90deg) scaleX(-1);
+    pointer-events: none;
+    overflow: visible;
+}
+
+.radial-dock.is-left .radial-track {
+    transform: rotate(-90deg);
+}
+
+.radial-track-base,
+.radial-track-progress {
+    fill: none;
+    stroke-linecap: round;
+}
+
+.radial-track-base {
+    stroke: rgba(255, 255, 255, 0.24);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 6;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.radial-track-progress {
+    stroke: var(--blue);
+    stroke-width: 3.5;
+    stroke-dasharray: 503;
+    stroke-dashoffset: 503;
+    opacity: 0;
+    transition:
+        stroke-dashoffset 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.2s ease 0.24s;
+}
+
+.radial-dock.is-open .radial-track-base {
+    opacity: 1;
+    transition: opacity 0.35s ease 0.1s;
+}
+
+.radial-dock.is-open .radial-track-progress {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+        stroke-dashoffset 0.98s linear 0.06s,
+        opacity 0.1s ease 0.05s;
+}
+
+/* Rotating wheel container & compact inner compass ring around the X button */
+.radial-wheel-spin {
+    position: absolute;
+    inset: 0;
+    transform-origin: center;
+    pointer-events: none;
+}
+
+.radial-compass {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--dock-btn-size) + 20px);
+    height: calc(var(--dock-btn-size) + 20px);
+    border-radius: 50%;
+    border: 1.5px dashed rgba(255, 255, 255, 0.45);
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.radial-compass::before,
+.radial-compass::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -3.5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 1.5px solid var(--ink);
+    transform: translateX(-50%);
+}
+
+.radial-compass::after {
+    top: auto;
+    bottom: -3.5px;
+    background: var(--sun);
+}
+
+.radial-dock.is-open .radial-compass {
+    animation: radial-compass-spin-acw 0.86s var(--wheel-ease) both;
+}
+
+.radial-dock.is-closing .radial-compass {
+    animation: radial-compass-close-acw 0.48s cubic-bezier(0.4, 0, 0.8, 0.4) both;
+}
+
+.radial-dock.is-left.is-open .radial-compass {
+    animation: radial-compass-spin-cw 0.86s var(--wheel-ease) both;
+}
+
+.radial-dock.is-left.is-closing .radial-compass {
+    animation: radial-compass-close-cw 0.48s cubic-bezier(0.4, 0, 0.8, 0.4) both;
+}
+
+/* Gentle synchronized icon glide so staggered reveal clearly sweeps ACW (right) or CW (left) */
+.radial-dock.is-open .radial-wheel-spin {
+    animation: radial-spin-in 0.78s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.radial-dock.is-closing .radial-wheel-spin {
+    animation: radial-spin-out 0.48s cubic-bezier(0.4, 0, 0.8, 0.4) both;
+}
+
+.radial-dock.is-open .radial-item-upright {
+    animation: radial-counter-in 0.78s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.radial-dock.is-closing .radial-item-upright {
+    animation: radial-counter-out 0.48s cubic-bezier(0.4, 0, 0.8, 0.4) both;
+}
+
+.radial-dock.is-left.is-open .radial-wheel-spin {
+    animation: radial-spin-in-cw 0.78s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.radial-dock.is-left.is-closing .radial-wheel-spin {
+    animation: radial-spin-out-cw 0.48s cubic-bezier(0.4, 0, 0.8, 0.4) both;
+}
+
+.radial-dock.is-left.is-open .radial-item-upright {
+    animation: radial-counter-in-cw 0.78s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.radial-dock.is-left.is-closing .radial-item-upright {
+    animation: radial-counter-out-cw 0.48s cubic-bezier(0.4, 0, 0.8, 0.4) both;
+}
+
+@keyframes radial-compass-spin-acw {
+    from {
+        transform: translate(-50%, -50%) scale(0.35) rotate(360deg);
+        opacity: 0;
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+@keyframes radial-compass-close-acw {
+    from {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(-50%, -50%) scale(0.35) rotate(180deg);
+        opacity: 0;
+    }
+}
+
+@keyframes radial-compass-spin-cw {
+    from {
+        transform: translate(-50%, -50%) scale(0.35) rotate(-360deg);
+        opacity: 0;
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+@keyframes radial-compass-close-cw {
+    from {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(-50%, -50%) scale(0.35) rotate(-180deg);
+        opacity: 0;
+    }
+}
+
+@keyframes radial-spin-in {
+    from {
+        transform: rotate(45deg);
+    }
+
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes radial-counter-in {
+    from {
+        transform: rotate(-45deg);
+    }
+
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes radial-spin-out {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(45deg);
+    }
+}
+
+@keyframes radial-counter-out {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(-45deg);
+    }
+}
+
+@keyframes radial-spin-in-cw {
+    from {
+        transform: rotate(-45deg);
+    }
+
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes radial-counter-in-cw {
+    from {
+        transform: rotate(45deg);
+    }
+
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes radial-spin-out-cw {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(-45deg);
+    }
+}
+
+@keyframes radial-counter-out-cw {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(45deg);
+    }
+}
+
+/* Override base .social-links flex layout inside the wheel */
+.radial-links.social-links {
+    position: absolute;
+    inset: 0;
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.radial-item {
+    --effective-angle: var(--angle);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform:
+        translate(-50%, -50%)
+        rotate(var(--effective-angle))
+        translate(var(--dock-orbit-r))
+        rotate(calc(-1 * var(--effective-angle)));
+    pointer-events: none;
+}
+
+/* Left side: explicit clockwise positions from 12 o'clock (12 -> 1:45 -> 3:25 -> 5:10 -> 6:50 -> 8:35 -> 10:15) */
+.radial-dock.is-left .radial-item:nth-child(1) { --effective-angle: -90deg; }
+.radial-dock.is-left .radial-item:nth-child(2) { --effective-angle: -38.57deg; }
+.radial-dock.is-left .radial-item:nth-child(3) { --effective-angle: 12.86deg; }
+.radial-dock.is-left .radial-item:nth-child(4) { --effective-angle: 64.29deg; }
+.radial-dock.is-left .radial-item:nth-child(5) { --effective-angle: 115.71deg; }
+.radial-dock.is-left .radial-item:nth-child(6) { --effective-angle: 167.14deg; }
+.radial-dock.is-left .radial-item:nth-child(7) { --effective-angle: 218.57deg; }
+
+.radial-item-upright {
+    transform-origin: center;
+}
+
+/* Clean borderless floating icons without white backgrounds */
+.radial-links.social-links a {
+    width: var(--dock-item-size);
+    min-width: var(--dock-item-size);
+    height: var(--dock-item-size);
+    padding: 0;
+    border-radius: 50% !important;
+    background: transparent;
+    color: #fff;
+    border: 0;
+    box-shadow: none;
+    font-size: 1.1rem;
+    filter: drop-shadow(0 1px 3px rgba(16, 19, 26, 0.85));
+    opacity: 0;
+    transform: scale(0.15);
+    pointer-events: none;
+    transition:
+        opacity 0.2s ease,
+        transform 0.22s ease,
+        color 0.16s ease,
+        filter 0.16s ease;
+    transition-delay: calc((6 - var(--i)) * 0.03s), calc((6 - var(--i)) * 0.03s), 0s, 0s;
+}
+
+.radial-dock.is-open .radial-links.social-links a {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+    transition:
+        opacity 0.2s ease,
+        transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+        color 0.16s ease,
+        filter 0.16s ease;
+    transition-delay: calc(0.06s + var(--i) * 0.105s), calc(0.06s + var(--i) * 0.105s), 0s, 0s;
+}
+
+.radial-dock.is-open .radial-links.social-links a:hover,
+.radial-dock.is-open .radial-links.social-links a:focus-visible {
+    background: transparent;
+    color: var(--sun);
+    transform: scale(1.22);
+    box-shadow: none;
+    outline: none;
+    filter: drop-shadow(0 2px 6px rgba(16, 19, 26, 0.95));
+    transition-delay: 0s, 0s, 0s, 0s;
+}
+
+.radial-dock.is-open .radial-links.social-links a:active {
+    transform: scale(1.06);
+    box-shadow: none;
+    transition-delay: 0s, 0s, 0s, 0s;
+}
+
+/* Main edge-docked semicircle trigger button (compact circle when open) */
+.radial-toggle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--dock-btn-closed);
+    height: var(--dock-btn-closed);
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--sun);
+    color: var(--ink);
+    box-shadow: -3px 3px 0 var(--ink);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    transition:
+        width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* Peek slightly inward on hover when closed */
+.radial-dock:not(.is-open):not(.is-dragging) .radial-toggle:hover {
+    transform: translate(calc(-50% - 7px), -50%) scale(1.04);
+    box-shadow: -4px 4px 0 var(--ink);
+}
+
+.radial-dock.is-left:not(.is-open):not(.is-dragging) .radial-toggle {
+    box-shadow: 3px 3px 0 var(--ink);
+}
+
+.radial-dock.is-left:not(.is-open):not(.is-dragging) .radial-toggle:hover {
+    transform: translate(calc(-50% + 7px), -50%) scale(1.04);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+
+.radial-dock.is-dragging .radial-toggle {
+    cursor: pointer;
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 10px 26px rgba(16, 19, 26, 0.32);
+}
+
+.radial-toggle * {
+    cursor: pointer;
+}
+
+body.is-radial-dragging,
+body.is-radial-dragging * {
+    cursor: pointer !important;
+}
+
+.radial-dock.is-open .radial-toggle {
+    width: var(--dock-btn-size);
+    height: var(--dock-btn-size);
+    background: var(--ink);
+    color: var(--sun);
+    border-color: var(--sun);
+    box-shadow: 0 4px 14px rgba(16, 19, 26, 0.42);
+    cursor: pointer;
+}
+
+.radial-dock.is-open .radial-toggle:hover {
+    background: var(--blue);
+    color: var(--paper);
+    border-color: var(--paper);
+    transform: translate(-50%, -50%) scale(1.08);
+}
+
+.radial-toggle:focus-visible {
+    outline: 2.5px solid var(--sun);
+    outline-offset: 3px;
+}
+
+/* Center icon inside the visible semicircle when closed, dead-center when open or dragging */
+.radial-toggle-icon {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(-14px);
+    transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.radial-dock.is-left .radial-toggle-icon {
+    transform: translateX(14px);
+}
+
+.radial-dock.is-open .radial-toggle-icon,
+.radial-dock.is-dragging .radial-toggle-icon {
+    transform: translateX(0);
+}
+
+.radial-toggle-icon i {
+    position: absolute;
+    font-size: 1.05rem;
+    line-height: 1;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.radial-toggle-icon .icon-open {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+.radial-toggle-icon .icon-close {
+    font-size: 1.05rem;
+    opacity: 0;
+    transform: rotate(180deg) scale(0.4);
+}
+
+.radial-dock.is-left .radial-toggle-icon .icon-close {
+    transform: rotate(-180deg) scale(0.4);
+}
+
+.radial-dock.is-open .radial-toggle-icon .icon-open {
+    opacity: 0;
+    transform: rotate(-180deg) scale(0.4);
+}
+
+.radial-dock.is-left.is-open .radial-toggle-icon .icon-open {
+    transform: rotate(180deg) scale(0.4);
+}
+
+.radial-dock.is-open .radial-toggle-icon .icon-close,
+.radial-dock.is-left.is-open .radial-toggle-icon .icon-close {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+/* Floating chip label directly below the dial */
+.radial-label {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + var(--dock-glass-r) + 14px);
+    transform: translateX(-50%) translateY(-6px);
+    padding: 4px 13px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--sun);
+    font-family: var(--head);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 3px 3px 0 var(--blue);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.radial-dock.is-open .radial-label {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    transition-delay: 0.22s;
+}
+
+@media (max-width: 600px) {
+    .radial-dock {
+        --dock-size: 168px;
+        --dock-glass-r: 71.5px;
+        --dock-orbit-r: 52px;
+        --dock-btn-closed: 56px;
+        --dock-btn-size: 42px;
+        --dock-item-size: 32px;
+        --dock-open-margin: 14px;
+    }
+
+    .radial-toggle-icon {
+        transform: translateX(-12px);
+    }
+
+    .radial-dock.is-left .radial-toggle-icon {
+        transform: translateX(12px);
+    }
+
+    .radial-dock.is-open .radial-toggle-icon,
+    .radial-dock.is-dragging .radial-toggle-icon {
+        transform: translateX(0);
+    }
+
+    .radial-toggle-icon i {
+        font-size: 0.95rem;
+    }
+
+    .radial-toggle-icon .icon-close {
+        font-size: 0.95rem;
+    }
+
+    .radial-links.social-links a {
+        font-size: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .radial-dock,
+    .radial-backdrop,
+    .radial-track-base,
+    .radial-track-progress,
+    .radial-compass,
+    .radial-toggle,
+    .radial-toggle-icon,
+    .radial-toggle-icon i,
+    .radial-links.social-links a,
+    .radial-label {
+        transition: none !important;
+        transition-delay: 0s !important;
     }
 }

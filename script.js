@@ -368,4 +368,253 @@ document.addEventListener('DOMContentLoaded', () => {
         prevBtn.addEventListener('click', () => go(-1));
         nextBtn.addEventListener('click', () => go(1));
     }
+
+    // --- Radial Semicircle Quick Links Dock (Draggable Left/Right Edge) ---
+    const radialDock = document.querySelector('.radial-dock');
+    if (radialDock) {
+        const radialToggle = radialDock.querySelector('.radial-toggle');
+        const radialMenu = radialDock.querySelector('#radial-links-menu');
+        const radialLabel = radialDock.querySelector('.radial-label');
+        const radialLinks = radialDock.querySelectorAll('.radial-links a');
+        const defaultLabel = 'Quick Links';
+        const storageKey = 'portfolioRadialDockPos';
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let closeTimer = null;
+
+        let dockSide = 'right';
+        let dockTopRatio = 0.5;
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+            if (saved && (saved.side === 'left' || saved.side === 'right')) {
+                dockSide = saved.side;
+            }
+            if (saved && typeof saved.topRatio === 'number' && Number.isFinite(saved.topRatio)) {
+                dockTopRatio = Math.min(0.95, Math.max(0.05, saved.topRatio));
+            }
+        } catch {
+            // Ignore storage errors (e.g., privacy mode)
+        }
+
+        const savePosition = () => {
+            try {
+                localStorage.setItem(storageKey, JSON.stringify({
+                    side: dockSide,
+                    topRatio: dockTopRatio
+                }));
+            } catch {
+                // Ignore storage errors
+            }
+        };
+
+        const getMetrics = () => {
+            const styles = getComputedStyle(radialDock);
+            const glassR = parseFloat(styles.getPropertyValue('--dock-glass-r')) || 80;
+            const openMargin = parseFloat(styles.getPropertyValue('--dock-open-margin')) || 22;
+            const closedR = (parseFloat(styles.getPropertyValue('--dock-btn-closed')) || 64) / 2;
+            const vw = document.documentElement.clientWidth || window.innerWidth;
+            const vh = window.innerHeight;
+            return { glassR, openMargin, closedR, vw, vh };
+        };
+
+        const clampY = (y, isOpen) => {
+            const { glassR, closedR, vh } = getMetrics();
+            const minClosed = 84 + closedR; // clears fixed navbar cleanly
+            const maxClosed = Math.max(minClosed, vh - closedR - 12);
+            if (!isOpen) {
+                return Math.min(Math.max(y, minClosed), maxClosed);
+            }
+            const minOpen = 84 + glassR;
+            const maxOpen = vh - glassR - 46; // leaves room for bottom label pill
+            if (minOpen > maxOpen) {
+                return vh / 2;
+            }
+            return Math.min(Math.max(y, minOpen), maxOpen);
+        };
+
+        const applyDockPosition = (overrideX, overrideY) => {
+            const { glassR, openMargin, vw, vh } = getMetrics();
+            const isOpen = radialDock.classList.contains('is-open');
+            radialDock.classList.toggle('is-left', dockSide === 'left');
+
+            let x;
+            let y;
+            if (typeof overrideX === 'number' && typeof overrideY === 'number') {
+                x = overrideX;
+                y = overrideY;
+            } else {
+                x = dockSide === 'left'
+                    ? (isOpen ? glassR + openMargin : 0)
+                    : (isOpen ? vw - (glassR + openMargin) : vw);
+                y = clampY(dockTopRatio * vh, isOpen);
+            }
+
+            radialDock.style.setProperty('--dock-x', `${x}px`);
+            radialDock.style.setProperty('--dock-y', `${y}px`);
+        };
+
+        const setOpen = (open, restoreFocus = false) => {
+            clearTimeout(closeTimer);
+
+            if (open) {
+                radialDock.classList.remove('is-closing');
+                radialDock.classList.add('is-open');
+                radialToggle.setAttribute('aria-expanded', 'true');
+                radialToggle.setAttribute('aria-label', 'Close quick links');
+                radialToggle.setAttribute('title', 'Close');
+                radialMenu.setAttribute('aria-hidden', 'false');
+                radialMenu.removeAttribute('inert');
+                if (radialLabel) radialLabel.textContent = defaultLabel;
+                applyDockPosition();
+            } else {
+                const wasOpen = radialDock.classList.contains('is-open');
+                radialDock.classList.remove('is-open');
+                radialToggle.setAttribute('aria-expanded', 'false');
+                radialToggle.setAttribute('aria-label', 'Open quick links');
+                radialToggle.setAttribute('title', 'Quick Links — Drag to move');
+                radialMenu.setAttribute('aria-hidden', 'true');
+                radialMenu.setAttribute('inert', '');
+                applyDockPosition();
+
+                if (wasOpen && !reduceMotion.matches) {
+                    radialDock.classList.add('is-closing');
+                    closeTimer = setTimeout(() => {
+                        radialDock.classList.remove('is-closing');
+                    }, 520);
+                } else {
+                    radialDock.classList.remove('is-closing');
+                }
+
+                if (restoreFocus) {
+                    radialToggle.focus();
+                }
+            }
+        };
+
+        // Initial placement without fly-in animation
+        radialToggle.setAttribute('title', 'Quick Links — Drag to move');
+        applyDockPosition();
+        requestAnimationFrame(() => {
+            radialDock.classList.add('is-ready');
+        });
+
+        window.addEventListener('resize', () => {
+            if (!radialDock.classList.contains('is-dragging')) {
+                applyDockPosition();
+            }
+        });
+
+        // Dragging & snapping to left/right edge
+        let dragPointerId = null;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let hasDragged = false;
+        let suppressClick = false;
+
+        radialToggle.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            if (radialDock.classList.contains('is-open')) return;
+            dragPointerId = e.pointerId;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            hasDragged = false;
+            try {
+                radialToggle.setPointerCapture(e.pointerId);
+            } catch {
+                // Ignore if capture is unavailable
+            }
+        });
+
+        radialToggle.addEventListener('pointermove', (e) => {
+            if (e.pointerId !== dragPointerId) return;
+            if (radialDock.classList.contains('is-open')) return;
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+
+            if (!hasDragged) {
+                if (Math.hypot(dx, dy) < 6) return;
+                hasDragged = true;
+                suppressClick = true;
+                radialDock.classList.add('is-dragging');
+                document.body.classList.add('is-radial-dragging');
+            }
+
+            const { closedR, vw, vh } = getMetrics();
+            const minX = closedR;
+            const maxX = Math.max(minX, vw - closedR);
+            const minY = 84 + closedR;
+            const maxY = Math.max(minY, vh - closedR - 12);
+            const x = Math.min(Math.max(e.clientX, minX), maxX);
+            const y = Math.min(Math.max(e.clientY, minY), maxY);
+            applyDockPosition(x, y);
+        });
+
+        const finishDrag = (e) => {
+            if (e.pointerId !== dragPointerId) return;
+            try {
+                if (radialToggle.hasPointerCapture(e.pointerId)) {
+                    radialToggle.releasePointerCapture(e.pointerId);
+                }
+            } catch {
+                // Ignore
+            }
+            dragPointerId = null;
+
+            if (!hasDragged) return;
+
+            const { vw, vh } = getMetrics();
+            dockSide = e.clientX < vw / 2 ? 'left' : 'right';
+            dockTopRatio = Math.min(0.95, Math.max(0.05, clampY(e.clientY, false) / vh));
+            savePosition();
+
+            radialDock.classList.remove('is-dragging');
+            document.body.classList.remove('is-radial-dragging');
+            applyDockPosition();
+            hasDragged = false;
+            setTimeout(() => {
+                suppressClick = false;
+            }, 0);
+        };
+
+        radialToggle.addEventListener('pointerup', finishDrag);
+        radialToggle.addEventListener('pointercancel', finishDrag);
+
+        radialToggle.addEventListener('click', (e) => {
+            if (suppressClick) {
+                e.preventDefault();
+                suppressClick = false;
+                return;
+            }
+            const nextState = !radialDock.classList.contains('is-open');
+            setOpen(nextState);
+        });
+
+        radialLinks.forEach(link => {
+            const label = link.getAttribute('data-label') || link.getAttribute('title') || defaultLabel;
+            link.addEventListener('mouseenter', () => {
+                if (radialLabel) radialLabel.textContent = label;
+            });
+            link.addEventListener('focus', () => {
+                if (radialLabel) radialLabel.textContent = label;
+            });
+            link.addEventListener('mouseleave', () => {
+                if (radialLabel) radialLabel.textContent = defaultLabel;
+            });
+            link.addEventListener('blur', () => {
+                if (radialLabel) radialLabel.textContent = defaultLabel;
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (radialDock.classList.contains('is-open') && !radialDock.contains(e.target)) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && radialDock.classList.contains('is-open')) {
+                setOpen(false, true);
+            }
+        });
+    }
 });
