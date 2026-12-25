@@ -1,5 +1,48 @@
 document.addEventListener('DOMContentLoaded', () => {
-    
+    // --- Theme Toggle (Light / Dark) ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeStorageKey = 'portfolioTheme';
+    const rootEl = document.documentElement;
+    let themeTimer = null;
+
+    const syncThemeButton = (isDark) => {
+        if (!themeToggle) return;
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        themeToggle.setAttribute('title', isDark ? 'Light mode' : 'Dark mode');
+    };
+
+    const setTheme = (theme, animate = false) => {
+        const isDark = theme === 'dark';
+        if (animate) {
+            clearTimeout(themeTimer);
+            rootEl.classList.add('is-theme-switching');
+            themeTimer = setTimeout(() => {
+                rootEl.classList.remove('is-theme-switching');
+            }, 320);
+        }
+        if (isDark) {
+            rootEl.setAttribute('data-theme', 'dark');
+        } else {
+            rootEl.removeAttribute('data-theme');
+        }
+        syncThemeButton(isDark);
+        try {
+            localStorage.setItem(themeStorageKey, isDark ? 'dark' : 'light');
+        } catch {
+            // Ignore storage errors (e.g., privacy mode)
+        }
+    };
+
+    syncThemeButton(rootEl.getAttribute('data-theme') === 'dark');
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const nextTheme = rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            setTheme(nextTheme, true);
+        });
+    }
+
     // --- Custom Cursor ---
     const cursorDot = document.querySelector('.cursor-dot');
     const cursorOutline = document.querySelector('.cursor-outline');
@@ -614,6 +657,240 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && radialDock.classList.contains('is-open')) {
                 setOpen(false, true);
+            }
+        });
+    }
+
+    // --- Live Auto-Typing Code Editors (Hero + Skills) ---
+    const codeBodies = document.querySelectorAll('.editor .ed-body, .skill-code-card .ed-body');
+    if (codeBodies.length > 0) {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const parseCodeLine = (lineEl) => {
+            const segments = [];
+            lineEl.childNodes.forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    if (node.textContent.length > 0) {
+                        segments.push({ chars: Array.from(node.textContent), text: node.textContent, className: null });
+                    }
+                } else if (node.nodeType === Node.ELEMENT_NODE && !node.classList.contains('caret')) {
+                    if (node.textContent.length > 0) {
+                        segments.push({ chars: Array.from(node.textContent), text: node.textContent, className: node.className || null });
+                    }
+                }
+            });
+            return segments;
+        };
+
+        const createCaret = () => {
+            const caret = document.createElement('span');
+            caret.className = 'caret';
+            return caret;
+        };
+
+        const editorStates = new Map();
+
+        codeBodies.forEach(edBody => {
+            const isHero = Boolean(edBody.closest('.editor'));
+            const lines = [...edBody.querySelectorAll('.l')].map(parseCodeLine);
+            if (lines.length === 0) return;
+
+            if (reduceMotion) return; // Leave full code visible with blinking cursor
+
+            const lockedHeight = edBody.offsetHeight;
+            if (lockedHeight > 0) {
+                edBody.style.minHeight = `${lockedHeight}px`;
+            }
+
+            edBody.textContent = '';
+            const firstLine = document.createElement('div');
+            firstLine.className = 'l';
+            const caret = createCaret();
+            firstLine.appendChild(caret);
+            edBody.appendChild(firstLine);
+
+            editorStates.set(edBody, {
+                lines,
+                caret,
+                isHero,
+                started: false
+            });
+        });
+
+        const typeEditor = (edBody) => {
+            const state = editorStates.get(edBody);
+            if (!state || state.started) return;
+            state.started = true;
+
+            const { lines, caret, isHero } = state;
+            const charMin = isHero ? 34 : 26;
+            const charRange = isHero ? 36 : 28;
+            const linePause = isHero ? 170 : 120;
+            const blankPause = isHero ? 240 : 170;
+
+            let lineIdx = 0;
+            let segIdx = 0;
+            let charIdx = 0;
+            let currentLineEl = edBody.querySelector('.l');
+            let currentNode = null;
+            let indentDone = false;
+
+            caret.classList.add('is-typing');
+
+            const schedule = (delay) => setTimeout(step, delay);
+
+            const ensureLine = () => {
+                const newLine = document.createElement('div');
+                newLine.className = 'l';
+                newLine.appendChild(caret);
+                edBody.appendChild(newLine);
+                currentLineEl = newLine;
+                currentNode = null;
+                segIdx = 0;
+                charIdx = 0;
+                indentDone = false;
+            };
+
+            const finish = () => {
+                caret.classList.remove('is-typing');
+                edBody.style.minHeight = '';
+            };
+
+            const step = () => {
+                if (lineIdx >= lines.length) {
+                    finish();
+                    return;
+                }
+
+                const segments = lines[lineIdx];
+
+                // Blank line or finished line -> press Enter
+                if (segIdx >= segments.length) {
+                    lineIdx += 1;
+                    if (lineIdx >= lines.length) {
+                        finish();
+                        return;
+                    }
+                    const isBlank = segments.length === 0 || (segments.length === 1 && segments[0].text.trim() === '');
+                    ensureLine();
+                    schedule(isBlank ? blankPause : linePause);
+                    return;
+                }
+
+                const seg = segments[segIdx];
+
+                // Create target span or text node directly before the cursor
+                if (!currentNode) {
+                    if (seg.className) {
+                        const span = document.createElement('span');
+                        span.className = seg.className;
+                        currentLineEl.insertBefore(span, caret);
+                        currentNode = span;
+                    } else {
+                        const textNode = document.createTextNode('');
+                        currentLineEl.insertBefore(textNode, caret);
+                        currentNode = textNode;
+                    }
+                    charIdx = 0;
+                }
+
+                // Auto-indent leading spaces on a line quickly like a real code editor
+                if (segIdx === 0 && !seg.className && !indentDone) {
+                    const leadingSpaces = seg.text.match(/^ +/);
+                    indentDone = true;
+                    if (leadingSpaces) {
+                        const count = leadingSpaces[0].length;
+                        currentNode.textContent += leadingSpaces[0];
+                        charIdx = count;
+                        if (charIdx >= seg.chars.length) {
+                            currentNode = null;
+                            segIdx += 1;
+                        }
+                        schedule(isHero ? 65 : 50);
+                        return;
+                    }
+                }
+
+                const ch = seg.chars[charIdx];
+                currentNode.textContent += ch;
+                charIdx += 1;
+
+                if (charIdx >= seg.chars.length) {
+                    currentNode = null;
+                    segIdx += 1;
+                }
+
+                let delay = charMin + Math.random() * charRange;
+                if (ch === ',' || ch === ';') {
+                    delay += isHero ? 75 : 55;
+                } else if (ch === '{' || ch === '}') {
+                    delay += isHero ? 60 : 45;
+                }
+                schedule(delay);
+            };
+
+            step();
+        };
+
+        if (!reduceMotion && editorStates.size > 0) {
+            const codeObserver = new IntersectionObserver((entries) => {
+                let batchIndex = 0;
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const edBody = entry.target;
+                    codeObserver.unobserve(edBody);
+                    const state = editorStates.get(edBody);
+                    if (!state || state.started) return;
+
+                    const delay = state.isHero ? 380 : batchIndex * 220;
+                    batchIndex += 1;
+                    setTimeout(() => typeEditor(edBody), delay);
+                });
+            }, {
+                threshold: 0.18,
+                rootMargin: '0px 0px -20px 0px'
+            });
+
+            editorStates.forEach((_, edBody) => {
+                codeObserver.observe(edBody);
+            });
+        }
+    }
+
+    // --- Profile Photo Temporary Reveal (Cartoon <-> Real) ---
+    const photoSwapBtn = document.getElementById('photo-swap-btn');
+    const aboutImage = document.querySelector('.about-image');
+    if (photoSwapBtn && aboutImage) {
+        let photoTimer = null;
+        const revealDuration = 7000;
+
+        const showCartoon = () => {
+            clearTimeout(photoTimer);
+            photoTimer = null;
+            aboutImage.classList.remove('is-showing-real');
+            photoSwapBtn.setAttribute('aria-pressed', 'false');
+            photoSwapBtn.setAttribute('aria-label', 'Show real photo briefly');
+            photoSwapBtn.setAttribute('title', 'View real photo');
+        };
+
+        const showRealBriefly = () => {
+            clearTimeout(photoTimer);
+            aboutImage.classList.remove('is-showing-real');
+            // Restart countdown ring cleanly if re-triggered
+            void aboutImage.offsetWidth;
+            aboutImage.classList.add('is-showing-real');
+            photoSwapBtn.setAttribute('aria-pressed', 'true');
+            photoSwapBtn.setAttribute('aria-label', 'Switch back to illustrated portrait');
+            photoSwapBtn.setAttribute('title', 'Back to illustrated portrait');
+
+            photoTimer = setTimeout(showCartoon, revealDuration);
+        };
+
+        photoSwapBtn.addEventListener('click', () => {
+            if (aboutImage.classList.contains('is-showing-real')) {
+                showCartoon();
+            } else {
+                showRealBriefly();
             }
         });
     }

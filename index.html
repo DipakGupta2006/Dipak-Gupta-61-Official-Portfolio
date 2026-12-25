@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dipak Gupta | Full Stack Developer</title>
     <link rel="stylesheet" href="style.css">
+    <script>
+        try {
+            if (localStorage.getItem('portfolioTheme') === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        } catch {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -36,10 +43,19 @@
                 <li><a href="#contact">Contact</a></li>
             </ul>
         </nav>
-        <div class="hamburger">
-            <span></span>
-            <span></span>
-            <span></span>
+        <div class="nav-actions">
+            <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"
+                title="Dark mode" aria-pressed="false">
+                <span class="theme-toggle-icon" aria-hidden="true">
+                    <i class="fa-solid fa-moon icon-moon"></i>
+                    <i class="fa-solid fa-sun icon-sun"></i>
+                </span>
+            </button>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
         </div>
     </header>
 
@@ -63,7 +79,7 @@
                     <a href="https://flowcv.com/resume/m18ipem0wmw9" target="_blank" class="btn btn-outline">View CV</a>
                 </div>
             </div>
-            <div class="editor" aria-label="Code snippet describing Dipak Gupta"><div class="ed-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><b>developer.js</b></div><div class="ed-body"><div class="l"><span class="k">class</span> <span class="c">Developer</span> {</div><div class="l">  <span class="k">constructor</span>() {</div><div class="l">    <span class="k">this</span>.<span class="p">name</span> = <span class="s">"Dipak Gupta"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">role</span> = <span class="s">"Aspiring Software Engineer"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">learning</span> = <span class="s">"DSA"</span>;</div><div class="l">  }</div><div class="l">}</div><div class="l"> </div><div class="l"><span class="k">const</span> dipak = {</div><div class="l">  <span class="p">stack</span>: [<span class="s">"React"</span>, <span class="s">"Node.js"</span>, <span class="s">"Django"</span>, <span class="s">"MySQL"</span>],</div><div class="l">  <span class="p">focus</span>: <span class="s">"Full-Stack"</span>,</div><div class="l">  <span class="p">cgpa</span>: <span class="n">9.42</span>,</div><div class="l">  <span class="p">openToWork</span>: <span class="n">true</span>,</div><div class="l">};<span class="caret"></span></div></div></div>
+            <div class="editor" aria-label="Code snippet describing Dipak Gupta"><div class="ed-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><b>developer.js</b></div><div class="ed-body"><div class="l"><span class="k">class</span> <span class="c">Developer</span> {</div><div class="l">  <span class="k">constructor</span>() {</div><div class="l">    <span class="k">this</span>.<span class="p">name</span> = <span class="s">"Dipak Gupta"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">role</span> = <span class="s">"Full-Stack Developer"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">stack</span> = [<span class="s">"MongoDB"</span>, <span class="s">"Express"</span>, <span class="s">"React"</span>, <span class="s">"Node"</span>];</div><div class="l">    <span class="k">this</span>.<span class="p">learning</span> = [<span class="s">"DSA"</span>, <span class="s">"System Design"</span>, <span class="s">"AI"</span>];</div><div class="l">    <span class="k">this</span>.<span class="p">building</span> = <span class="s">"Scalable &amp; AI-Powered Applications"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">cgpa</span> = <span class="n">9.42</span>;</div><div class="l">  }</div><div class="l">  <span class="c">build</span>(idea) {</div><div class="l">    <span class="k">return</span> <span class="s">`</span><span class="p">${idea}</span><span class="s">: shipped 🚀`</span>;</div><div class="l">  }</div><div class="l">}</div><div class="l"><span class="k">const</span> dipak = <span class="k">new</span> <span class="c">Developer</span>();</div><div class="l">dipak.<span class="c">build</span>(<span class="s">"Your idea"</span>); <span class="cm">// "Your idea: shipped 🚀"</span></div><div class="l"><span class="cm">// ✅ Open to work. Let's build together!</span><span class="caret"></span></div></div></div>
             <div class="scroll-indicator">
                 <div class="mouse"></div>
             </div>
@@ -76,8 +92,18 @@
             <div class="about-container hidden">
                 <div class="about-image-wrapper">
                     <div class="about-image">
-                        <!-- Placeholder for user image -->
-                        <img src="assets/20261018_123926-IMG_STYLE.jpg.jpeg" alt="Dipak Gupta">
+                        <img src="assets/20261018_123926-IMG_STYLE.jpg.jpeg" alt="Dipak Gupta illustrated portrait"
+                            class="photo-layer photo-cartoon">
+                        <img src="assets/dipak-original.png" alt="Dipak Gupta professional photo"
+                            class="photo-layer photo-real">
+                        <button type="button" class="photo-swap-btn" id="photo-swap-btn"
+                            aria-label="Show real photo briefly" title="View real photo" aria-pressed="false">
+                            <svg class="photo-swap-ring" viewBox="0 0 48 48" aria-hidden="true">
+                                <circle cx="24" cy="24" r="21"></circle>
+                            </svg>
+                            <i class="fa-solid fa-camera icon-to-real" aria-hidden="true"></i>
+                            <i class="fa-solid fa-wand-magic-sparkles icon-to-cartoon" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
                 <div class="about-text">
