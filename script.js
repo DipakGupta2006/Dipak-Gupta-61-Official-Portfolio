@@ -46,32 +46,34 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Custom Cursor ---
     const cursorDot = document.querySelector('.cursor-dot');
     const cursorOutline = document.querySelector('.cursor-outline');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Only apply custom cursor on non-touch devices
-    if (window.matchMedia("(pointer: fine)").matches) {
+    if (cursorDot && cursorOutline && window.matchMedia("(pointer: fine)").matches && !prefersReducedMotion) {
         window.addEventListener('mousemove', (e) => {
             const posX = e.clientX;
             const posY = e.clientY;
+            document.body.classList.add('has-cursor-moved');
 
             cursorDot.style.left = `${posX}px`;
             cursorDot.style.top = `${posY}px`;
 
-            // Adding a slight delay to the outline for a smooth effect
             cursorOutline.animate({
                 left: `${posX}px`,
                 top: `${posY}px`
-            }, { duration: 500, fill: "forwards" });
+            }, { duration: 260, fill: "forwards" });
         });
 
-        // Hover effect for interactive elements
-        const interactives = document.querySelectorAll('a, button, input, textarea, .logo');
-        interactives.forEach(el => {
-            el.addEventListener('mouseenter', () => {
+        document.addEventListener('mouseover', (e) => {
+            if (e.target.closest('a, button, input, textarea, .logo, kbd')) {
                 cursorOutline.classList.add('hover');
-            });
-            el.addEventListener('mouseleave', () => {
+            }
+        });
+
+        document.addEventListener('mouseout', (e) => {
+            if (e.target.closest('a, button, input, textarea, .logo, kbd')) {
                 cursorOutline.classList.remove('hover');
-            });
+            }
         });
     }
 
@@ -371,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.append(left, right);
     });
    
-           // --- Projects: page turn ---
+           // --- Projects: page turn, quick-jump dots, keyboard & swipe ---
     const slider = document.getElementById('projects-slider');
     const prevBtn = document.getElementById('prev-project');
     const nextBtn = document.getElementById('next-project');
@@ -382,34 +384,89 @@ document.addEventListener('DOMContentLoaded', () => {
         counter.className = 'project-counter';
         slider.parentElement.appendChild(counter);
 
+        const dotsWrap = document.createElement('div');
+        dotsWrap.className = 'project-dots';
+        dotsWrap.setAttribute('role', 'tablist');
+        dotsWrap.setAttribute('aria-label', 'Jump to project');
+        const dots = cards.map((_, idx) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'project-dot';
+            dot.textContent = String(idx + 1).padStart(2, '0');
+            dot.setAttribute('aria-label', `View project ${idx + 1}`);
+            dot.addEventListener('click', () => goTo(idx));
+            dotsWrap.appendChild(dot);
+            return dot;
+        });
+        slider.parentElement.appendChild(dotsWrap);
+
         let cur = 0, busy = false;
         const pad = n => String(n).padStart(2, '0');
         const update = () => {
             counter.textContent = pad(cur + 1) + ' / ' + pad(cards.length);
             prevBtn.style.opacity = cur === 0 ? '.4' : '1';
             nextBtn.style.opacity = cur === cards.length - 1 ? '.4' : '1';
+            prevBtn.disabled = cur === 0;
+            nextBtn.disabled = cur === cards.length - 1;
+            dots.forEach((dot, idx) => {
+                const active = idx === cur;
+                dot.classList.toggle('is-active', active);
+                dot.setAttribute('aria-selected', String(active));
+            });
         };
         cards[0].classList.add('is-active');
         update();
 
-                const go = dir => {
-            const to = cur + dir;
-            if (busy || to < 0 || to >= cards.length) return;
+        const goTo = (to) => {
+            if (busy || to === cur || to < 0 || to >= cards.length) return;
             busy = true;
+            const dir = to > cur ? 1 : -1;
             const from = cards[cur], next = cards[to];
+            const fadeClass = dir > 0 ? 'fade-left' : 'fade-right';
             next.classList.add('is-under');
-            from.classList.add('fade');
+            from.classList.add(fadeClass);
 
             setTimeout(() => {
-                from.classList.remove('is-active', 'fade');
+                from.classList.remove('is-active', 'fade-left', 'fade-right');
                 next.classList.remove('is-under');
                 next.classList.add('is-active');
                 cur = to; busy = false; update();
-            }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+            }, prefersReducedMotion ? 0 : 280);
         };
+
+        const go = dir => goTo(cur + dir);
 
         prevBtn.addEventListener('click', () => go(-1));
         nextBtn.addEventListener('click', () => go(1));
+
+        // Keyboard ArrowLeft / ArrowRight when Projects section is visible
+        const projectsSection = document.getElementById('projects');
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+            if (document.getElementById('terminal-modal')?.open) return;
+            if (!projectsSection) return;
+            const rect = projectsSection.getBoundingClientRect();
+            const inView = rect.top < window.innerHeight * 0.7 && rect.bottom > window.innerHeight * 0.25;
+            if (!inView) return;
+            go(e.key === 'ArrowRight' ? 1 : -1);
+        });
+
+        // Touch swipe support on project cards
+        let swipeStartX = 0;
+        let swipeStartY = 0;
+        slider.addEventListener('touchstart', (e) => {
+            swipeStartX = e.changedTouches[0].clientX;
+            swipeStartY = e.changedTouches[0].clientY;
+        }, { passive: true });
+        slider.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - swipeStartX;
+            const dy = e.changedTouches[0].clientY - swipeStartY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                go(dx < 0 ? 1 : -1);
+            }
+        }, { passive: true });
     }
 
     // --- Radial Semicircle Quick Links Dock (Draggable Left/Right Edge) ---
@@ -894,4 +951,461 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // --- Scroll Progress Bar & Live Timeline Spines ---
+    const scrollProgress = document.querySelector('.scroll-progress');
+    const timelines = [...document.querySelectorAll('.timeline')].map(el => ({
+        el,
+        bar: el.querySelector('.timeline-progress')
+    })).filter(item => item.bar);
+    let scrollTicking = false;
+
+    const updateScrollEffects = () => {
+        scrollTicking = false;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (scrollProgress && docHeight > 0) {
+            const ratio = Math.min(1, Math.max(0, window.scrollY / docHeight));
+            scrollProgress.style.transform = `scaleX(${ratio})`;
+        }
+
+        const anchor = window.innerHeight * 0.72;
+        timelines.forEach(({ el, bar }) => {
+            const rect = el.getBoundingClientRect();
+            const progress = Math.min(1, Math.max(0, (anchor - rect.top) / Math.max(rect.height, 1)));
+            bar.style.transform = `scaleY(${progress})`;
+        });
+    };
+
+    window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(updateScrollEffects);
+        }
+    }, { passive: true });
+    updateScrollEffects();
+
+    // --- Scroll Reveal for Section Titles & Milestone Cards ---
+    if (!prefersReducedMotion) {
+        document.documentElement.classList.add('js-reveal');
+        const revealTargets = document.querySelectorAll('.section-title, .reveal-card');
+        const revealObserver = new IntersectionObserver((entries) => {
+            let stagger = 0;
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                if (el.classList.contains('reveal-card')) {
+                    el.style.transitionDelay = `${stagger * 85}ms`;
+                    stagger += 1;
+                }
+                el.classList.add('is-revealed');
+                revealObserver.unobserve(el);
+            });
+        }, { threshold: 0.14, rootMargin: '0px 0px -30px 0px' });
+
+        revealTargets.forEach(el => revealObserver.observe(el));
+    }
+
+    // --- Subtle 3D Tilt on Hero Code Card & About Portrait ---
+    if (window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion) {
+        const attachTilt = (wrapper, target, maxDeg) => {
+            if (!wrapper || !target) return;
+            wrapper.addEventListener('mousemove', (e) => {
+                const rect = wrapper.getBoundingClientRect();
+                const px = (e.clientX - rect.left) / rect.width - 0.5;
+                const py = (e.clientY - rect.top) / rect.height - 0.5;
+                target.style.transform = `rotateX(${(-py * maxDeg).toFixed(2)}deg) rotateY(${(px * maxDeg).toFixed(2)}deg)`;
+            });
+            wrapper.addEventListener('mouseleave', () => {
+                target.style.transform = '';
+            });
+        };
+
+        attachTilt(document.querySelector('.hero-visual'), document.querySelector('.hero-visual .editor'), 5);
+        attachTilt(document.querySelector('.about-image-wrapper'), document.querySelector('.about-image'), 6);
+
+        // Magnetic micro-pull on Hero pastel buttons
+        document.querySelectorAll('.hero-cta .btn').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 7;
+                const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 6;
+                btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = '';
+            });
+        });
+    }
+
+    // --- Dynamic Contact Editor Console Status ---
+    const contactForm = document.querySelector('.contact-editor');
+    const contactConsole = document.querySelector('.contact-console');
+    if (contactForm && contactConsole) {
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const messageInput = document.getElementById('message');
+
+        const setConsoleText = (msg) => {
+            contactConsole.textContent = '';
+            const gt = document.createElement('span');
+            gt.className = 'k';
+            gt.textContent = '>';
+            contactConsole.appendChild(gt);
+            contactConsole.appendChild(document.createTextNode(` ${msg}`));
+            const caret = document.createElement('span');
+            caret.className = 'caret';
+            contactConsole.appendChild(caret);
+        };
+
+        const updateConsole = () => {
+            const nameVal = nameInput?.value.trim() || '';
+            const filled = [nameVal, emailInput?.value.trim(), messageInput?.value.trim()].filter(Boolean).length;
+            if (filled === 0) {
+                setConsoleText('Ready to execute your message');
+            } else if (filled < 3) {
+                setConsoleText(`${nameVal ? `Hi ${nameVal}! ` : ''}Drafting... (${filled}/3 fields ready)`);
+            } else {
+                setConsoleText(`All set${nameVal ? `, ${nameVal}` : ''}! Hit Execute to send`);
+            }
+        };
+
+        [nameInput, emailInput, messageInput].forEach(el => {
+            if (el) el.addEventListener('input', updateConsole);
+        });
+    }
+
+    // --- Lightweight Pastel Confetti Engine ---
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    let confettiParticles = [];
+    let confettiRaf = null;
+
+    const fireConfetti = (originX = window.innerWidth / 2, originY = window.innerHeight * 0.45) => {
+        if (!confettiCanvas || prefersReducedMotion) return;
+        const ctx = confettiCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        confettiCanvas.width = window.innerWidth * dpr;
+        confettiCanvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const colors = ['#ffd23f', '#c4f1d8', '#ffd0c2', '#e8d7ff', '#ffd6e7', '#2b44ff'];
+        for (let idx = 0; idx < 72; idx += 1) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 3 + Math.random() * 8.5;
+            confettiParticles.push({
+                x: originX,
+                y: originY,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 4.5,
+                size: 5 + Math.random() * 6,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.25,
+                color: colors[idx % colors.length],
+                life: 1
+            });
+        }
+
+        const renderConfetti = () => {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+            confettiParticles.forEach(p => {
+                p.vy += 0.22;
+                p.vx *= 0.99;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vRot;
+                p.life -= 0.013;
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.strokeStyle = '#10131a';
+                ctx.lineWidth = 1;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.72);
+                ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.72);
+                ctx.restore();
+            });
+
+            if (confettiParticles.length > 0) {
+                confettiRaf = requestAnimationFrame(renderConfetti);
+            } else {
+                confettiRaf = null;
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            }
+        };
+
+        if (!confettiRaf) {
+            confettiRaf = requestAnimationFrame(renderConfetti);
+        }
+    };
+
+    // Easter egg: heart click or 3x logo click fires confetti
+    const footerHeart = document.getElementById('footer-heart');
+    if (footerHeart) {
+        footerHeart.addEventListener('click', () => {
+            const rect = footerHeart.getBoundingClientRect();
+            fireConfetti(rect.left + rect.width / 2, rect.top);
+        });
+    }
+
+    const logoEl = document.querySelector('.logo');
+    if (logoEl) {
+        let logoClicks = 0;
+        let logoReset = null;
+        logoEl.style.cursor = 'pointer';
+        logoEl.addEventListener('click', () => {
+            logoClicks += 1;
+            clearTimeout(logoReset);
+            logoReset = setTimeout(() => { logoClicks = 0; }, 900);
+            if (logoClicks >= 3) {
+                logoClicks = 0;
+                const rect = logoEl.getBoundingClientRect();
+                fireConfetti(rect.left + rect.width / 2, rect.bottom + 20);
+            }
+        });
+    }
+
+    // Back to top button
+    const backToTopBtn = document.getElementById('back-to-top');
+    if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        });
+    }
+
+    // --- Interactive Command Palette Terminal (<dialog>) ---
+    const terminalModal = document.getElementById('terminal-modal');
+    const terminalToggle = document.getElementById('terminal-toggle');
+    const terminalClose = document.getElementById('terminal-close');
+    const terminalOutput = document.getElementById('terminal-output');
+    const terminalForm = document.getElementById('terminal-form');
+    const terminalInput = document.getElementById('terminal-input');
+    const footerKbd = document.querySelector('footer kbd');
+
+    if (terminalModal && terminalOutput && terminalForm && terminalInput) {
+        const appendEntry = (text, cls = '') => {
+            const div = document.createElement('div');
+            div.className = `term-entry ${cls}`.trim();
+            div.textContent = text;
+            terminalOutput.appendChild(div);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+            return div;
+        };
+
+        const appendLinkLine = (label, href) => {
+            const div = document.createElement('div');
+            div.className = 'term-entry';
+            div.appendChild(document.createTextNode(`  • ${label}: `));
+            const a = document.createElement('a');
+            a.href = href;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'term-link';
+            a.textContent = href;
+            div.appendChild(a);
+            terminalOutput.appendChild(div);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        };
+
+        const welcome = () => {
+            appendEntry("Welcome to Dipak Gupta 6.1's interactive portfolio terminal.", 'term-accent');
+            appendEntry("Type 'help' or tap a chip above to explore!", 'term-muted');
+        };
+        welcome();
+
+        const runCommand = (raw) => {
+            const cmd = raw.trim().toLowerCase();
+            if (!cmd) return;
+            appendEntry(`$ ${raw.trim()}`, 'term-cmd');
+
+            switch (cmd) {
+                case 'help':
+                    appendEntry('Available commands:\n  about        - Who is Dipak?\n  experience   - Internship & education\n  skills       - Core tech stack\n  projects     - Featured projects (with links)\n  achievements - Certifications & milestones\n  resume       - Open latest CV\n  contact      - Email, WhatsApp & jump to form\n  theme        - Toggle Dark / Light mode\n  photo        - Reveal Dipak\'s real photo (7s)\n  confetti     - Launch celebration!\n  clear        - Clear terminal output\n  exit         - Close terminal', 'term-muted');
+                    break;
+                case 'about':
+                    appendEntry('Dipak Gupta — B.Tech AI & DS @ TCET (CGPA: 9.42)\nMERN Stack Developer focused on Full-Stack & Backend Engineering.\n500+ LeetCode problems solved · Working knowledge of Data Analytics.');
+                    break;
+                case 'experience':
+                    appendEntry('1. Web Development Intern @ InAmigos Foundation (07/2026 – 08/2026, Remote)\n   • NGO awareness webpage, 5 color themes, UI/UX/SEO/perf audit (31 notes, 8.7s LCP)\n   • Built CodeVerse AI-assisted learning site · LoR + Certificate of Appreciation\n2. B.Tech AI & DS — TCET, Kandivali, Mumbai (2024 – 2028) · CGPA 9.42\n3. HSC Science — Shri LP Raval College (2022 – 2024) · 81.83%');
+                    break;
+                case 'skills':
+                    appendEntry('Languages : Java, JavaScript, Python, SQL, C++, C\nFrontend  : React.js, HTML5, CSS3, Tailwind CSS\nBackend   : Node.js, Express.js, REST APIs, JWT Auth\nDatabases : MongoDB Atlas, Mongoose, MySQL, MS SQL Server, Redis\nData      : Pandas, NumPy, Matplotlib, Seaborn, SciPy\nCloud     : Render, Railway, Vercel, Netlify, Aiven');
+                    break;
+                case 'projects':
+                    appendEntry('Featured Projects (7 total):', 'term-accent');
+                    appendLinkLine('01 Zentrix (Live)', 'https://zentrix-roan.vercel.app');
+                    appendLinkLine('01 Zentrix (API)', 'https://zentrix-api-hhda.onrender.com');
+                    appendLinkLine('01 Zentrix (Code)', 'https://github.com/DipakGupta2006/Zentrix');
+                    appendLinkLine('02 Notes Keeper (Live)', 'https://notes-keeper-gold.vercel.app');
+                    appendLinkLine('02 Notes Keeper (Code)', 'https://github.com/DipakGupta2006/Notes-Keeper');
+                    appendLinkLine('03 Data Analyser', 'https://github.com/DipakGupta2006/Data-Analyser');
+                    appendLinkLine('04 NoteFlow', 'https://github.com/DipakGupta2006/NoteFlow-Django');
+                    appendLinkLine('05 BuyForever', 'https://github.com/DipakGupta2006/buyForever-Premium-E-Commerce-Wardrobe-Experience');
+                    appendLinkLine('06 Cartify', 'https://cartifyshopnow.vercel.app/');
+                    appendLinkLine('07 VaultX', 'https://vaultx-hayz.onrender.com/');
+                    break;
+                case 'achievements':
+                    appendEntry('• Infosys Springboard: React.js, Node.js, Express.js, MongoDB\n• HackerRank Verified: SQL (Basic), Node.js (Basic)\n• LeetCode: 500+ DSA problems solved\n• InAmigos Foundation: LoR (Founder & CEO) & Certificate of Appreciation');
+                    break;
+                case 'resume':
+                    appendLinkLine('Latest CV', 'https://flowcv.com/resume/ojckp6qt5ckk');
+                    window.open('https://flowcv.com/resume/ojckp6qt5ckk', '_blank', 'noopener,noreferrer');
+                    break;
+                case 'contact':
+                    appendLinkLine('Email', 'mailto:idipakgupta2006@gmail.com');
+                    appendLinkLine('WhatsApp', 'https://wa.me/918779264482?text=Hi');
+                    terminalModal.close();
+                    document.getElementById('contact')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+                    break;
+                case 'theme': {
+                    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                    setTheme(isDark ? 'light' : 'dark', true);
+                    appendEntry(`Switched to ${isDark ? 'light' : 'dark'} mode!`, 'term-accent');
+                    break;
+                }
+                case 'photo':
+                    terminalModal.close();
+                    document.getElementById('about')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+                    setTimeout(() => {
+                        const swap = document.getElementById('photo-swap-btn');
+                        if (swap && !document.querySelector('.about-image')?.classList.contains('is-showing-real')) {
+                            swap.click();
+                        }
+                    }, 480);
+                    break;
+                case 'confetti':
+                    fireConfetti(window.innerWidth / 2, window.innerHeight * 0.4);
+                    appendEntry('Boom! Pastel confetti deployed.', 'term-accent');
+                    break;
+                case 'clear':
+                    terminalOutput.textContent = '';
+                    welcome();
+                    break;
+                case 'exit':
+                    terminalModal.close();
+                    break;
+                default:
+                    appendEntry(`Command not found: '${raw.trim()}'. Type 'help' to see available commands.`, 'term-muted');
+            }
+        };
+
+        const openTerminal = () => {
+            if (!terminalModal.open) {
+                terminalModal.showModal();
+                setTimeout(() => terminalInput.focus(), 60);
+            }
+        };
+
+        if (terminalToggle) terminalToggle.addEventListener('click', openTerminal);
+        if (footerKbd) footerKbd.addEventListener('click', openTerminal);
+        if (terminalClose) terminalClose.addEventListener('click', () => terminalModal.close());
+
+        terminalModal.addEventListener('click', (e) => {
+            if (e.target === terminalModal) terminalModal.close();
+        });
+
+        terminalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = terminalInput.value;
+            terminalInput.value = '';
+            runCommand(val);
+        });
+
+        terminalModal.querySelectorAll('.terminal-chips button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                runCommand(btn.getAttribute('data-cmd') || '');
+                terminalInput.focus();
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const isShortcut = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+            const tag = document.activeElement?.tagName;
+            const isSlash = e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && !terminalModal.open;
+            if (isShortcut || isSlash) {
+                e.preventDefault();
+                if (terminalModal.open) {
+                    terminalModal.close();
+                } else {
+                    openTerminal();
+                }
+            }
+        });
+    }
+
+    // --- Interactive Cursor Aurora Halo & Card Hover Spotlights ---
+    const cursorAurora = document.getElementById('cursor-aurora');
+    if (cursorAurora && window.matchMedia('(pointer: fine)').matches && !prefersReducedMotion) {
+        let auroraX = window.innerWidth / 2;
+        let auroraY = window.innerHeight / 2;
+        let targetX = auroraX;
+        let targetY = auroraY;
+        let auroraRunning = false;
+
+        const tickAurora = () => {
+            auroraX += (targetX - auroraX) * 0.08;
+            auroraY += (targetY - auroraY) * 0.08;
+            cursorAurora.style.transform = `translate3d(${auroraX}px, ${auroraY}px, 0) translate(-50%, -50%)`;
+            if (Math.hypot(targetX - auroraX, targetY - auroraY) > 0.5) {
+                requestAnimationFrame(tickAurora);
+            } else {
+                auroraRunning = false;
+            }
+        };
+
+        window.addEventListener('mousemove', (e) => {
+            targetX = e.clientX;
+            targetY = e.clientY;
+            if (!auroraRunning) {
+                auroraRunning = true;
+                requestAnimationFrame(tickAurora);
+            }
+        }, { passive: true });
+    }
+
+    document.querySelectorAll('.skill-code-card, .timeline-card, .achievement-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+    });
+
+    // --- Live Accent Color Mood Picker (Footer Dots) ---
+    const accentDots = document.querySelectorAll('.accent-dot');
+    const accentStorageKey = 'portfolioAccent';
+
+    const applyAccent = (color) => {
+        if (!color) return;
+        document.documentElement.style.setProperty('--sun', color);
+        accentDots.forEach(dot => {
+            dot.classList.toggle('is-active', dot.getAttribute('data-accent') === color);
+        });
+        try {
+            localStorage.setItem(accentStorageKey, color);
+        } catch {
+            // Ignore storage errors
+        }
+    };
+
+    try {
+        const savedAccent = localStorage.getItem(accentStorageKey);
+        if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+            applyAccent(savedAccent);
+        }
+    } catch {
+        // Ignore storage errors
+    }
+
+    accentDots.forEach(dot => {
+        dot.addEventListener('click', () => {
+            const color = dot.getAttribute('data-accent');
+            applyAccent(color);
+            const rect = dot.getBoundingClientRect();
+            fireConfetti(rect.left + rect.width / 2, rect.top);
+        });
+    });
 });

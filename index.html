@@ -21,13 +21,25 @@
 </head>
 
 <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
     <div class="cursor-dot"></div>
     <div class="cursor-outline"></div>
 
-    <div class="bg-animation">
+    <div class="bg-animation" aria-hidden="true">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
         <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+        <div class="blob blob-5"></div>
+        <div class="blob blob-6"></div>
+        <div class="cursor-aurora" id="cursor-aurora"></div>
+        <span class="bg-glyph g1">{ }</span>
+        <span class="bg-glyph g2">&lt;/&gt;</span>
+        <span class="bg-glyph g3">=&gt;</span>
+        <span class="bg-glyph g4">[ ]</span>
+        <span class="bg-glyph g5">01</span>
+        <span class="bg-glyph g6">/* */</span>
     </div>
 
     <header class="glass-nav">
@@ -38,12 +50,17 @@
             <ul class="nav-links">
                 <li><a href="#home" class="active">Home</a></li>
                 <li><a href="#about">About</a></li>
+                <li><a href="#experience">Experience</a></li>
                 <li><a href="#skills">Skills</a></li>
                 <li><a href="#projects">Projects</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
         </nav>
         <div class="nav-actions">
+            <button type="button" class="terminal-toggle" id="terminal-toggle"
+                aria-label="Open interactive terminal" title="Interactive Terminal (Ctrl+K)">
+                <i class="fa-solid fa-terminal" aria-hidden="true"></i>
+            </button>
             <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"
                 title="Dark mode" aria-pressed="false">
                 <span class="theme-toggle-icon" aria-hidden="true">
@@ -66,8 +83,9 @@
                 <p class="greeting">Hi, I am</p>
                 <h1 class="glitch-text" data-text="Dipak Gupta">Dipak Gupta</h1>
                 <h2 class="role">I build <span class="typewriter"></span></h2>
-                <p class="hero-desc">Aspiring Software Engineer and DSA learner building fast, scalable web applications
-                    with React, Node.js and Django, from the first idea to final deployment.</p>
+                <p class="hero-desc">MERN Stack Developer focused on Full-Stack &amp; Backend Engineering — building
+                    secure, scalable web applications and REST APIs with Node.js, Express.js, React.js, MongoDB and
+                    MySQL.</p>
                 <div class="hero-cta" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
                     <a href="#projects" class="btn btn-primary">View Work</a>
                     <!-- <a href="#contact" class="btn btn-outline btn-primary">Let's Talk</a> -->
@@ -79,13 +97,17 @@
                     <a href="https://flowcv.com/resume/ojckp6qt5ckk" target="_blank" class="btn btn-outline">View CV</a>
                 </div>
             </div>
-            <div class="editor" aria-label="Code snippet describing Dipak Gupta"><div class="ed-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><b>developer.js</b></div><div class="ed-body"><div class="l"><span class="k">class</span> <span class="c">Developer</span> {</div><div class="l">  <span class="k">constructor</span>() {</div><div class="l">    <span class="k">this</span>.<span class="p">name</span> = <span class="s">"Dipak Gupta"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">role</span> = <span class="s">"Full-Stack Developer"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">stack</span> = [<span class="s">"MongoDB"</span>, <span class="s">"Express"</span>, <span class="s">"React"</span>, <span class="s">"Node"</span>];</div><div class="l">    <span class="k">this</span>.<span class="p">learning</span> = [<span class="s">"DSA"</span>, <span class="s">"System Design"</span>, <span class="s">"AI"</span>];</div><div class="l">    <span class="k">this</span>.<span class="p">building</span> = <span class="s">"Scalable &amp; AI-Powered Applications"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">cgpa</span> = <span class="n">9.42</span>;</div><div class="l">  }</div><div class="l">  <span class="c">build</span>(idea) {</div><div class="l">    <span class="k">return</span> <span class="s">`</span><span class="p">${idea}</span><span class="s">: shipped 🚀`</span>;</div><div class="l">  }</div><div class="l">}</div><div class="l"><span class="k">const</span> dipak = <span class="k">new</span> <span class="c">Developer</span>();</div><div class="l">dipak.<span class="c">build</span>(<span class="s">"Your idea"</span>); <span class="cm">// "Your idea: shipped 🚀"</span></div><div class="l"><span class="cm">// ✅ Open to work. Let's build together!</span><span class="caret"></span></div></div></div>
-            <div class="scroll-indicator">
-                <div class="mouse"></div>
+            <div class="hero-visual">
+                <span class="float-badge float-badge-1" aria-hidden="true"><i class="fa-solid fa-code"></i> 500+ DSA</span>
+                <span class="float-badge float-badge-2" aria-hidden="true"><i class="fa-solid fa-layer-group"></i> MERN Stack</span>
+                <span class="float-badge float-badge-3" aria-hidden="true"><i class="fa-solid fa-award"></i> CGPA 9.42</span>
+                <div class="editor" aria-label="Code snippet describing Dipak Gupta"><div class="ed-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><b>developer.js</b></div><div class="ed-body"><div class="l"><span class="k">class</span> <span class="c">Developer</span> {</div><div class="l">  <span class="k">constructor</span>() {</div><div class="l">    <span class="k">this</span>.<span class="p">name</span> = <span class="s">"Dipak Gupta"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">role</span> = <span class="s">"Full-Stack Developer"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">stack</span> = [<span class="s">"MongoDB"</span>, <span class="s">"Express"</span>, <span class="s">"React"</span>, <span class="s">"Node"</span>];</div><div class="l">    <span class="k">this</span>.<span class="p">learning</span> = [<span class="s">"DSA"</span>, <span class="s">"System Design"</span>, <span class="s">"AI"</span>];</div><div class="l">    <span class="k">this</span>.<span class="p">building</span> = <span class="s">"Scalable &amp; AI-Powered Applications"</span>;</div><div class="l">    <span class="k">this</span>.<span class="p">cgpa</span> = <span class="n">9.42</span>;</div><div class="l">  }</div><div class="l">  <span class="c">build</span>(idea) {</div><div class="l">    <span class="k">return</span> <span class="s">`</span><span class="p">${idea}</span><span class="s">: shipped 🚀`</span>;</div><div class="l">  }</div><div class="l">}</div><div class="l"><span class="k">const</span> dipak = <span class="k">new</span> <span class="c">Developer</span>();</div><div class="l">dipak.<span class="c">build</span>(<span class="s">"Your idea"</span>); <span class="cm">// "Your idea: shipped 🚀"</span></div><div class="l"><span class="cm">// ✅ Open to work. Let's build together!</span><span class="caret"></span></div></div></div>
             </div>
         </section>
 
-        <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>React</span><span>Node.js</span><span>Django</span><span>Python</span><span>MySQL</span><span>Express</span><span>REST APIs</span><span>JWT</span><span>Tailwind</span><span>MongoDB</span><span>Pandas</span><span>Git</span><span>React</span><span>Node.js</span><span>Django</span><span>Python</span><span>MySQL</span><span>Express</span><span>REST APIs</span><span>JWT</span><span>Tailwind</span><span>MongoDB</span><span>Pandas</span><span>Git</span></div></div>
+        <div class="marquee" aria-hidden="true">
+            <div class="marquee-track"><span>React.js</span><span>Node.js</span><span>Express.js</span><span>MongoDB</span><span>Mongoose</span><span>MySQL</span><span>Redis</span><span>JWT</span><span>REST APIs</span><span>Tailwind CSS</span><span>Python</span><span>Java</span><span>Pandas</span><span>Git</span><span>Vercel</span><span>Render</span><span>React.js</span><span>Node.js</span><span>Express.js</span><span>MongoDB</span><span>Mongoose</span><span>MySQL</span><span>Redis</span><span>JWT</span><span>REST APIs</span><span>Tailwind CSS</span><span>Python</span><span>Java</span><span>Pandas</span><span>Git</span><span>Vercel</span><span>Render</span></div>
+        </div>
 
         <section id="about" class="section">
             <h2 class="section-title hidden">About <span class="highlight">Me</span></h2>
@@ -108,12 +130,14 @@
                 </div>
                 <div class="about-text">
                     <h3>Full Stack Developer</h3>
-                    <p>Hi, I'm Dipak, a B.Tech Artificial Intelligence & Data Science student at Thakur College of
-                        Engineering and Technology (CGPA: 9.42) and a passionate Full-Stack Developer. I specialize in
-                        building robust web applications using React, Node.js, Django, Python, and MySQL.</p>
-                    <p>I enjoy taking complex ideas and shaping them into clean, reliable and scalable products. From
-                        building secure apps like a password manager to delivering polished websites for freelance
-                        clients, I care about efficient code, solid architecture and smooth user experiences.</p>
+                    <p>I'm an Artificial Intelligence &amp; Data Science undergraduate at Thakur College of Engineering
+                        and Technology (CGPA: 9.42) and a MERN Stack Developer focused on Full-Stack and Backend
+                        Engineering. Skilled in JavaScript, Java, Python, and SQL, I specialize in building secure,
+                        scalable web applications and REST APIs using Node.js, Express.js, React.js, MongoDB, and
+                        MySQL.</p>
+                    <p>Backed by a strong foundation in Data Structures &amp; Algorithms—with 500+ problems solved on
+                        LeetCode—and working knowledge of Data Analytics, I focus on writing clean, reliable code and
+                        delivering end-to-end systems engineered for performance and security.</p>
                     <div class="about-stats">
                         <div class="stat">
                             <span class="stat-number" data-target="30" data-suffix="+">0</span>
@@ -132,6 +156,97 @@
                             <span class="stat-label">Full-Stack Apps</span>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience" class="section">
+            <h2 class="section-title hidden">Experience</h2>
+            <div class="timeline" id="experience-timeline">
+                <div class="timeline-track" aria-hidden="true">
+                    <div class="timeline-progress"></div>
+                </div>
+
+                <article class="timeline-item reveal-card">
+                    <span class="timeline-dot timeline-dot-work" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
+                    <div class="timeline-card glass">
+                        <div class="timeline-head">
+                            <span class="timeline-pill pill-mint">07/2026 – 08/2026</span>
+                            <span class="timeline-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Remote</span>
+                        </div>
+                        <h3>Web Development Intern</h3>
+                        <p class="timeline-org"><a href="https://inamigosfoundation.org.in/" target="_blank" rel="noopener noreferrer" class="timeline-org-link">InAmigos Foundation <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></p>
+                        <ul class="timeline-list">
+                            <li>Built a responsive NGO awareness webpage using HTML, CSS and JavaScript with dark/light mode, 5 color themes, animated counters and scroll animations.</li>
+                            <li>Conducted a UI/UX, accessibility, SEO and performance audit documenting 31 observations, including 2 functional bugs and an 8.7s mobile LCP.</li>
+                            <li>Created <strong>CodeVerse</strong>, an AI-assisted learning website for HTML, CSS, JavaScript, Python and SQL, and designed feature layouts for 5 key NGO website sections.</li>
+                        </ul>
+                        <div class="timeline-tags">
+                            <a href="https://drive.google.com/file/d/1cDNSLzerDHg_nQMl6PE8fubwSDZFY1Kv/view?usp=drive_link" target="_blank" rel="noopener noreferrer">LoR (Founder &amp; CEO) <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a href="https://drive.google.com/file/d/13d77PqWVvVaxipj6SL795W7Cvy0YAwbp/view?usp=drive_link" target="_blank" rel="noopener noreferrer">Certificate of Appreciation <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="education" class="section">
+            <h2 class="section-title hidden">Education</h2>
+            <div class="timeline" id="education-timeline">
+                <div class="timeline-track" aria-hidden="true">
+                    <div class="timeline-progress"></div>
+                </div>
+
+                <article class="timeline-item reveal-card">
+                    <span class="timeline-dot timeline-dot-edu" aria-hidden="true"><i class="fa-solid fa-graduation-cap"></i></span>
+                    <div class="timeline-card glass">
+                        <div class="timeline-head">
+                            <span class="timeline-pill pill-lavender">2024 – 2028</span>
+                            <span class="timeline-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Kandivali, Mumbai</span>
+                        </div>
+                        <h3>B.Tech in Artificial Intelligence &amp; Data Science</h3>
+                        <p class="timeline-org">Thakur College of Engineering and Technology</p>
+                        <p class="timeline-note">Current CGPA: <strong>9.42</strong> · Focused on Full-Stack &amp; Backend Engineering, DSA, DBMS and Data Analytics.</p>
+                    </div>
+                </article>
+
+                <article class="timeline-item reveal-card">
+                    <span class="timeline-dot timeline-dot-school" aria-hidden="true"><i class="fa-solid fa-school"></i></span>
+                    <div class="timeline-card glass">
+                        <div class="timeline-head">
+                            <span class="timeline-pill pill-peach">2022 – 2024</span>
+                            <span class="timeline-loc"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Mira Road, Thane</span>
+                        </div>
+                        <h3>Higher Secondary Certificate (Science)</h3>
+                        <p class="timeline-org">Shri LP Raval College</p>
+                        <p class="timeline-note">Percentage: <strong>81.83%</strong></p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="achievements" class="section">
+            <h2 class="section-title hidden">Achievements &amp; <span class="highlight">Certifications</span></h2>
+            <div class="achievements-grid">
+                <div class="achievement-card ach-yellow reveal-card">
+                    <span class="achievement-icon" aria-hidden="true"><i class="fa-solid fa-award"></i></span>
+                    <h4>InAmigos Recognition</h4>
+                    <p><a href="https://drive.google.com/file/d/1cDNSLzerDHg_nQMl6PE8fubwSDZFY1Kv/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="ach-link">Letter of Recommendation</a> &amp; <a href="https://drive.google.com/file/d/13d77PqWVvVaxipj6SL795W7Cvy0YAwbp/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="ach-link">Certificate of Appreciation</a></p>
+                </div>
+                <div class="achievement-card ach-peach reveal-card">
+                    <span class="achievement-icon" aria-hidden="true"><i class="fa-solid fa-fire"></i></span>
+                    <h4>LeetCode 500+</h4>
+                    <p>Solved 500+ problems in Data Structures &amp; Algorithms</p>
+                </div>
+                <div class="achievement-card ach-mint reveal-card">
+                    <span class="achievement-icon" aria-hidden="true"><i class="fa-brands fa-hackerrank"></i></span>
+                    <h4>HackerRank Verified</h4>
+                    <p><a href="https://www.hackerrank.com/certificates/c1dbe68c9946" target="_blank" rel="noopener noreferrer" class="ach-link">SQL (Basic)</a> &amp; <a href="https://www.hackerrank.com/certificates/fba852f8f9cd" target="_blank" rel="noopener noreferrer" class="ach-link">Node.js (Basic)</a> skill certifications</p>
+                </div>
+                <div class="achievement-card ach-lavender reveal-card">
+                    <span class="achievement-icon" aria-hidden="true"><i class="fa-solid fa-certificate"></i></span>
+                    <h4>Infosys Springboard</h4>
+                    <p>Certified in React.js, Node.js, Express.js &amp; MongoDB</p>
                 </div>
             </div>
         </section>
@@ -267,6 +382,7 @@
                         <div class="l">}<span class="caret"></span></div>
                     </div>
                 </div>
+            </div>
         </section>
 
         <section id="projects" class="section">
@@ -551,7 +667,7 @@
                                 <span>HTML</span>
                                 <span>CSS</span>
                                 <span>JavaScript</span>
-                                <span>Express Session</span>output
+                                <span>Express Session</span>
                                 <span>Git</span>
                             </div>
                             <h3>VaultX: Password Management System</h3>
@@ -657,8 +773,48 @@
     </main>
 
     <footer>
-        <p>&copy; <span id="year"></span> Created with ❤️ by Dipak Gupta 6.1. All rights reserved.</p>
+        <div class="footer-inner">
+            <p>&copy; <span id="year"></span> Crafted with <button type="button" class="footer-heart" id="footer-heart" aria-label="Celebrate with confetti">❤️</button> by Dipak Gupta 6.1 · Press <kbd>Ctrl+K</kbd> for terminal</p>
+            <div class="accent-picker" role="group" aria-label="Accent color theme">
+                <button type="button" class="accent-dot is-active" data-accent="#ffd23f" style="--swatch:#ffd23f" aria-label="Yellow accent" title="Yellow mood"></button>
+                <button type="button" class="accent-dot" data-accent="#7ff0b8" style="--swatch:#7ff0b8" aria-label="Mint accent" title="Mint mood"></button>
+                <button type="button" class="accent-dot" data-accent="#ff9ec7" style="--swatch:#ff9ec7" aria-label="Rose accent" title="Rose mood"></button>
+                <button type="button" class="accent-dot" data-accent="#c7a9ff" style="--swatch:#c7a9ff" aria-label="Lavender accent" title="Lavender mood"></button>
+            </div>
+            <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top">
+                <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+            </button>
+        </div>
     </footer>
+
+    <dialog id="terminal-modal" class="terminal-dialog" aria-labelledby="terminal-title">
+        <div class="terminal-window">
+            <div class="ed-bar terminal-bar">
+                <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+                <b id="terminal-title">dipak@portfolio:~</b>
+                <button type="button" class="terminal-close" id="terminal-close" aria-label="Close terminal">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="terminal-chips" aria-label="Quick commands">
+                <button type="button" data-cmd="help">help</button>
+                <button type="button" data-cmd="about">about</button>
+                <button type="button" data-cmd="projects">projects</button>
+                <button type="button" data-cmd="experience">experience</button>
+                <button type="button" data-cmd="skills">skills</button>
+                <button type="button" data-cmd="achievements">achievements</button>
+                <button type="button" data-cmd="theme">theme</button>
+                <button type="button" data-cmd="photo">photo</button>
+                <button type="button" data-cmd="confetti">confetti</button>
+                <button type="button" data-cmd="clear">clear</button>
+            </div>
+            <div class="terminal-output" id="terminal-output" role="log" aria-live="polite"></div>
+            <form class="terminal-form" id="terminal-form" autocomplete="off">
+                <span class="terminal-prompt" aria-hidden="true">visitor@dipak:~$</span>
+                <input type="text" id="terminal-input" placeholder="Type a command (try 'help' or 'confetti')" aria-label="Terminal command input">
+            </form>
+        </div>
+    </dialog>
 
     <nav class="radial-dock" aria-label="Quick links">
         <div class="radial-wheel" id="radial-links-menu" aria-hidden="true" inert>
