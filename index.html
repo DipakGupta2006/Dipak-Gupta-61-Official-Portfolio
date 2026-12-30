@@ -277,7 +277,110 @@
                     <!-- Project 1 -->
                     <div class="project-card glass hidden">
                         <div class="project-image">
-                            <img src="assets/project1.png" alt="Project 1">
+                            <img src="assets/zentrix.png" alt="Project 1">
+                        </div>
+                        <div class="project-info">
+                            <div class="project-tags">
+                                <span>MongoDB Atlas</span>
+                                <span>Express 5</span>
+                                <span>React 19</span>
+                                <span>Node.js</span>
+                                <span>Vite 8</span>
+                                <span>Mongoose 9</span>
+                                <span>JWT</span>
+                                <span>HttpOnly Cookies</span>
+                                <span>Brevo</span>
+                                <span>Vercel</span>
+                                <span>Render</span>
+                                <span>Git</span>
+                            </div>
+                            <h3>Zentrix</h3>
+                            <ul
+                                style="color: var(--text-secondary); margin-bottom: 1.5rem; flex-grow: 1; padding-left: 1.2rem; font-size: 0.95rem; display: flex; flex-direction: column; gap: 8px;">
+                                <li>Built a full-stack MERN digital banking platform with an immutable double-entry
+                                    ledger where every account balance is computed live (total CREDIT - total DEBIT)
+                                    instead of storing an editable balance field.</li>
+                                <li>Blocked ledger mutations at the database layer using immutable schema fields and
+                                    Mongoose 9 pre-hooks across updates, replacements and deletes, recording paired
+                                    DEBIT and CREDIT entries inside atomic MongoDB ACID transactions.</li>
+                                <li>Implemented a Maker-Checker deposit workflow where users submit pending deposit
+                                    requests (capped at 100,000 per request) and admins atomically approve or reject
+                                    them with optional reasons from the Bank Reserve account.</li>
+                                <li>Added idempotent multi-currency (INR, USD, EUR, GBP) peer-to-peer transfers guarded
+                                    by unique UUID idempotencyKey indexes, account status checks and same-currency
+                                    enforcement.</li>
+                                <li>Secured authentication with JWT access tokens, HttpOnly refresh-token rotation,
+                                    bcryptjs hashing, strict RBAC (USER / ADMIN), IDOR checks and Brevo transactional
+                                    email alerts with HTML escaping.</li>
+                                <li>Designed a Swiss Vault responsive React 19 UI with currency-themed virtual bank
+                                    cards, one-click copyable Account IDs, accessible native dialog modals and mobile
+                                    bottom navigation, deployed on Vercel (frontend) and Render (backend).</li>
+                            </ul>
+                            <div class="project-links">
+                                <a href="https://zentrix-roan.vercel.app" target="_blank" class="btn-small"><i
+                                        class="fa-solid fa-arrow-up-right-from-square"></i> Live</a>
+                                <a href="https://zentrix-api-hhda.onrender.com" target="_blank" class="btn-small"><i
+                                        class="fa-solid fa-server"></i> API</a>
+                                <a href="https://github.com/DipakGupta2006/Zentrix" target="_blank"
+                                    class="btn-small"><i class="fa-brands fa-github"></i> Code</a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Project 2 -->
+                    <div class="project-card glass hidden">
+                        <div class="project-image">
+                            <img src="assets/notes-keeper.png" alt="Project 2">
+                        </div>
+                        <div class="project-info">
+                            <div class="project-tags">
+                                <span>React 19</span>
+                                <span>Vite 8</span>
+                                <span>React Router v7</span>
+                                <span>Tailwind CSS v4</span>
+                                <span>Axios</span>
+                                <span>Node.js</span>
+                                <span>Express 5</span>
+                                <span>MongoDB Atlas</span>
+                                <span>Mongoose 9</span>
+                                <span>JWT</span>
+                                <span>bcryptjs</span>
+                                <span>Vercel</span>
+                                <span>Render</span>
+                                <span>Git</span>
+                            </div>
+                            <h3>Notes Keeper</h3>
+                            <ul
+                                style="color: var(--text-secondary); margin-bottom: 1.5rem; flex-grow: 1; padding-left: 1.2rem; font-size: 0.95rem; display: flex; flex-direction: column; gap: 8px;">
+                                <li>Built a responsive full-stack MERN note-taking application with React 19, Vite 8,
+                                    Express 5 and MongoDB Atlas to capture, color-code, organize and manage personal
+                                    notes.</li>
+                                <li>Implemented JWT authentication with access tokens, httpOnly refresh-token cookies,
+                                    bcryptjs password hashing and automatic session restoration across register, login,
+                                    logout and protected routes.</li>
+                                <li>Developed complete note workflows including create, view, edit, copy to clipboard,
+                                    pin/unpin, archive/restore and permanent deletion with a custom confirmation modal.
+                                </li>
+                                <li>Added 15 preset pastel colors and 15 built-in tags with clickable chips, a visual
+                                    color picker and real-time live preview cards while creating or editing notes.</li>
+                                <li>Built search by title, tag filtering and 5-way sorting across both active and
+                                    archived note boards, with a dashboard hub tracking active, pinned and archived
+                                    counts.</li>
+                                <li>Crafted a mobile-friendly Tailwind CSS v4 interface featuring an interactive
+                                    landing-page preview board, toast notifications, lazy-loaded routes and smooth page
+                                    transitions.</li>
+                            </ul>
+                            <div class="project-links">
+                                <a href="https://notes-keeper-gold.vercel.app" target="_blank" class="btn-small"><i
+                                        class="fa-solid fa-arrow-up-right-from-square"></i> Live</a>
+                                <a href="https://github.com/DipakGupta2006/Notes-Keeper" target="_blank"
+                                    class="btn-small"><i class="fa-brands fa-github"></i> Code</a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Project 3 -->
+                    <div class="project-card glass hidden">
+                        <div class="project-image">
+                            <img src="assets/project1.png" alt="Project 3">
                         </div>
                         <div class="project-info">
                             <div class="project-tags">
@@ -313,10 +416,10 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Project 2 -->
+                    <!-- Project 4 -->
                     <div class="project-card glass hidden">
                         <div class="project-image">
-                            <img src="assets/project2.png" alt="Project 2">
+                            <img src="assets/project2.png" alt="Project 4">
                         </div>
                         <div class="project-info">
                             <div class="project-tags">
@@ -353,10 +456,10 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Project 3 -->
+                    <!-- Project 5 -->
                     <div class="project-card glass hidden">
                         <div class="project-image">
-                            <img src="assets/project3.png" alt="Project 3">
+                            <img src="assets/project3.png" alt="Project 5">
                         </div>
                         <div class="project-info">
                             <div class="project-tags">
@@ -393,10 +496,10 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Project 4 -->
+                    <!-- Project 6 -->
                     <div class="project-card glass hidden">
                         <div class="project-image">
-                            <img src="assets/project4.png" alt="Project 4">
+                            <img src="assets/project4.png" alt="Project 6">
                         </div>
                         <div class="project-info">
                             <div class="project-tags">
@@ -434,10 +537,10 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Project 5 -->
+                    <!-- Project 7 -->
                     <div class="project-card glass hidden">
                         <div class="project-image">
-                            <img src="assets/project5.png" alt="Project 5">
+                            <img src="assets/project5.png" alt="Project 7">
                         </div>
                         <div class="project-info">
                             <div class="project-tags">
