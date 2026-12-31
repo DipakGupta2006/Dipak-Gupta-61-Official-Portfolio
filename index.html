@@ -46,16 +46,6 @@
         <div class="logo">
             <span class="logo-text">Dipak Gupta</span><span class="logo-dot"> 6.1</span>
         </div>
-        <nav>
-            <ul class="nav-links">
-                <li><a href="#home" class="active">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><a href="#experience">Experience</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </nav>
         <div class="nav-actions">
             <button type="button" class="terminal-toggle" id="terminal-toggle"
                 aria-label="Open interactive terminal" title="Interactive Terminal (Ctrl+K)">
@@ -68,13 +58,20 @@
                     <i class="fa-solid fa-sun icon-sun"></i>
                 </span>
             </button>
-            <div class="hamburger">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
         </div>
     </header>
+
+    <nav class="floating-dock" id="floating-dock" aria-label="Primary navigation">
+        <span class="dock-pill" id="dock-pill" aria-hidden="true"></span>
+        <ul class="nav-links">
+            <li><a href="#home" class="active" aria-current="page" aria-label="Home" title="Home"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a></li>
+            <li><a href="#about" aria-label="About" title="About"><i class="fa-solid fa-user" aria-hidden="true"></i><span>About</span></a></li>
+            <li><a href="#experience" aria-label="Experience" title="Experience"><i class="fa-solid fa-briefcase" aria-hidden="true"></i><span>Experience</span></a></li>
+            <li><a href="#skills" aria-label="Skills" title="Skills"><i class="fa-solid fa-code" aria-hidden="true"></i><span>Skills</span></a></li>
+            <li><a href="#projects" aria-label="Projects" title="Projects"><i class="fa-solid fa-folder-open" aria-hidden="true"></i><span>Projects</span></a></li>
+            <li><a href="#contact" aria-label="Contact" title="Contact"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Contact</span></a></li>
+        </ul>
+    </nav>
 
     <main>
         <section id="home" class="hero section">
@@ -708,16 +705,23 @@
                     <p>I'm actively looking for internships and full-time opportunities as a Full-Stack Developer. If
                         you have a role, a project idea or just a question, my inbox is always open.</p>
                     <div class="contact-details">
-                        <a href="mailto:idipakgupta2006@gmail.com" class="contact-detail-card">
-                            <span class="contact-detail-icon"><i class="fa-solid fa-envelope"></i></span>
-                            <span class="contact-detail-text">
-                                <small>Email</small>
-                                <strong>idipakgupta2006@gmail.com</strong>
-                            </span>
-                            <i class="fa-solid fa-arrow-up-right-from-square contact-detail-arrow" aria-hidden="true"></i>
-                        </a>
+                        <div class="contact-detail-card contact-detail-email">
+                            <a href="mailto:idipakgupta2006@gmail.com" class="contact-detail-link">
+                                <span class="contact-detail-icon"><i class="fa-solid fa-envelope"></i></span>
+                                <span class="contact-detail-text">
+                                    <small>Email</small>
+                                    <strong>idipakgupta2006@gmail.com</strong>
+                                </span>
+                            </a>
+                            <button type="button" class="contact-copy-btn" id="copy-email-btn"
+                                data-copy="idipakgupta2006@gmail.com" aria-label="Copy email address"
+                                title="Copy email">
+                                <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                                <span class="copy-label">Copy</span>
+                            </button>
+                        </div>
                         <a href="https://wa.me/918779264482?text=Hi" target="_blank" rel="noopener noreferrer"
-                            class="contact-detail-card">
+                            class="contact-detail-card contact-detail-whatsapp">
                             <span class="contact-detail-icon"><i class="fa-brands fa-whatsapp"></i></span>
                             <span class="contact-detail-text">
                                 <small>WhatsApp</small>
@@ -728,6 +732,7 @@
                     </div>
                     <div class="contact-meta">
                         <span><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> B.Tech AI &amp; DS</span>
+                        <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Mira Road, Thane</span>
                         <span>CGPA: 9.42</span>
                     </div>
                 </div>
@@ -735,26 +740,38 @@
                     <div class="ed-bar">
                         <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
                         <b>contact.js</b>
-                        <span class="contact-run-status"><span></span> Write Your Code Here</span>
+                        <span class="contact-run-status" id="contact-run-status"><span></span> Write Your Code Here</span>
                     </div>
                     <div class="contact-code-body">
-                        <div class="contact-code-line"><div class="contact-code-content"><span class="k">const</span> <span class="p">contactForm</span> = {</div></div>
+                        <div class="contact-code-line"><div class="contact-code-content"><span class="k">const</span>&nbsp;<span class="p">contactForm</span>&nbsp;= {</div></div>
                         <div class="contact-code-line contact-code-indent">
                             <div class="contact-code-content">
-                                <label for="name"><span class="p">name</span>:</label>
-                                <input type="text" id="name" name="name" required placeholder="Your Name" autocomplete="name">
+                                <label for="name"><span class="p">name</span><span class="cm-punct">:</span></label>
+                                <div class="code-field">
+                                    <span class="code-quote" aria-hidden="true">"</span>
+                                    <input type="text" id="name" name="name" required placeholder="Your Name" autocomplete="name">
+                                    <span class="code-quote" aria-hidden="true">",</span>
+                                </div>
                             </div>
                         </div>
                         <div class="contact-code-line contact-code-indent">
                             <div class="contact-code-content">
-                                <label for="email"><span class="p">email</span>:</label>
-                                <input type="email" id="email" name="email" required placeholder="Your Email" autocomplete="email">
+                                <label for="email"><span class="p">email</span><span class="cm-punct">:</span></label>
+                                <div class="code-field">
+                                    <span class="code-quote" aria-hidden="true">"</span>
+                                    <input type="email" id="email" name="email" required placeholder="you@example.com" autocomplete="email">
+                                    <span class="code-quote" aria-hidden="true">",</span>
+                                </div>
                             </div>
                         </div>
                         <div class="contact-code-line contact-code-indent contact-message-line">
                             <div class="contact-code-content">
-                                <label for="message"><span class="p">message</span>:</label>
-                                <textarea id="message" name="message" required placeholder="Your Message" rows="4"></textarea>
+                                <label for="message"><span class="p">message</span><span class="cm-punct">:</span></label>
+                                <div class="code-field code-field-textarea">
+                                    <span class="code-quote" aria-hidden="true">"</span>
+                                    <textarea id="message" name="message" required placeholder="Write your message here..." rows="4"></textarea>
+                                    <span class="code-quote code-quote-end" aria-hidden="true">"</span>
+                                </div>
                             </div>
                         </div>
                         <div class="contact-code-line"><div class="contact-code-content">};</div></div>
@@ -762,9 +779,9 @@
                     <div class="contact-editor-footer">
                         <span class="contact-console"><span class="k">&gt;</span> Ready to execute your message<span class="caret"></span></span>
                         <input type="hidden" name="_captcha" value="false">
-                        <button type="submit" class="btn btn-primary submit-btn">
+                        <button type="submit" class="btn submit-btn">
                             <span>Execute</span>
-                            <i class="fa-solid fa-paper-plane"></i>
+                            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                         </button>
                     </div>
                 </form>

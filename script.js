@@ -123,67 +123,90 @@ document.addEventListener('DOMContentLoaded', () => {
         timer = setTimeout(typeNow, typeSpeed);
     }
 
-    // --- Navbar Scroll Effect ---
+    // --- Navbar Scroll Effect & Floating Bottom Dock ---
     const header = document.querySelector('header');
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            header.classList.add('scrolled');
-        } else {
-            header.classList.remove('scrolled');
-        }
-    });
-
-    // --- Mobile Menu Toggle ---
-    const hamburger = document.querySelector('.hamburger');
-    const navLinks = document.querySelector('.nav-links');
-
-    hamburger.addEventListener('click', () => {
-        navLinks.classList.toggle('active');
-        // Animate hamburger to X
-        const spans = hamburger.querySelectorAll('span');
-        if (navLinks.classList.contains('active')) {
-            spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
-            spans[1].style.opacity = '0';
-            spans[2].style.transform = 'rotate(-45deg) translate(7px, -7px)';
-        } else {
-            spans[0].style.transform = 'none';
-            spans[1].style.opacity = '1';
-            spans[2].style.transform = 'none';
-        }
-    });
-
-    // Close mobile menu on link click
-    document.querySelectorAll('.nav-links a').forEach(link => {
-        link.addEventListener('click', () => {
-            navLinks.classList.remove('active');
-            const spans = hamburger.querySelectorAll('span');
-            spans[0].style.transform = 'none';
-            spans[1].style.opacity = '1';
-            spans[2].style.transform = 'none';
-        });
-    });
-
-    // --- Active Link Switching ---
+    const floatingDock = document.getElementById('floating-dock');
+    const dockPill = document.getElementById('dock-pill');
     const sections = document.querySelectorAll('section');
-    const navItems = document.querySelectorAll('.nav-links a');
+    const navItems = [...document.querySelectorAll('.floating-dock .nav-links a')];
+
+    const syncDockPill = (activeLink) => {
+        if (!floatingDock || !dockPill || !activeLink) return;
+        const dockRect = floatingDock.getBoundingClientRect();
+        const linkRect = activeLink.getBoundingClientRect();
+        const offsetX = linkRect.left - dockRect.left - floatingDock.clientLeft;
+        dockPill.style.width = `${linkRect.width}px`;
+        dockPill.style.transform = `translateX(${offsetX}px)`;
+        dockPill.classList.add('is-visible');
+    };
+
+    const sectionToNavId = (id) => {
+        if (id === 'education' || id === 'achievements') return 'experience';
+        return id;
+    };
+
+    let navScrollRaf = false;
+    const updateActiveNav = () => {
+        navScrollRaf = false;
+        if (header) {
+            header.classList.toggle('scrolled', window.scrollY > 50);
+        }
+
+        let current = 'home';
+        const probeY = window.scrollY + window.innerHeight * 0.36;
+        sections.forEach(section => {
+            if (probeY >= section.offsetTop) {
+                current = section.getAttribute('id') || current;
+            }
+        });
+
+        const targetId = sectionToNavId(current);
+        let activeLink = null;
+        navItems.forEach(item => {
+            const isMatch = item.getAttribute('href').slice(1) === targetId;
+            item.classList.toggle('active', isMatch);
+            if (isMatch) {
+                item.setAttribute('aria-current', 'page');
+                activeLink = item;
+            } else {
+                item.removeAttribute('aria-current');
+            }
+        });
+        syncDockPill(activeLink || navItems[0]);
+    };
 
     window.addEventListener('scroll', () => {
-        let current = '';
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.clientHeight;
-            if (scrollY >= (sectionTop - sectionHeight / 3)) {
-                current = section.getAttribute('id');
-            }
-        });
+        if (!navScrollRaf) {
+            navScrollRaf = true;
+            requestAnimationFrame(updateActiveNav);
+        }
+    }, { passive: true });
 
-        navItems.forEach(item => {
-            item.classList.remove('active');
-            if (item.getAttribute('href').slice(1) === current) {
-                item.classList.add('active');
-            }
+    window.addEventListener('resize', () => {
+        const currentActive = navItems.find(item => item.classList.contains('active')) || navItems[0];
+        syncDockPill(currentActive);
+    });
+
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            navItems.forEach(n => {
+                n.classList.remove('active');
+                n.removeAttribute('aria-current');
+            });
+            item.classList.add('active');
+            item.setAttribute('aria-current', 'page');
+            syncDockPill(item);
         });
     });
+
+    // Align sliding pill on initial load & after web fonts finish rendering
+    updateActiveNav();
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            const currentActive = navItems.find(item => item.classList.contains('active')) || navItems[0];
+            syncDockPill(currentActive);
+        });
+    }
 
     // --- Scroll Animations (Intersection Observer) ---
     const observerOptions = {
@@ -1060,17 +1083,65 @@ document.addEventListener('DOMContentLoaded', () => {
         const updateConsole = () => {
             const nameVal = nameInput?.value.trim() || '';
             const filled = [nameVal, emailInput?.value.trim(), messageInput?.value.trim()].filter(Boolean).length;
+            const runStatus = document.getElementById('contact-run-status');
             if (filled === 0) {
                 setConsoleText('Ready to execute your message');
+                if (runStatus) {
+                    runStatus.textContent = '';
+                    runStatus.appendChild(document.createElement('span'));
+                    runStatus.appendChild(document.createTextNode(' Write Your Code Here'));
+                }
             } else if (filled < 3) {
                 setConsoleText(`${nameVal ? `Hi ${nameVal}! ` : ''}Drafting... (${filled}/3 fields ready)`);
+                if (runStatus) {
+                    runStatus.textContent = '';
+                    runStatus.appendChild(document.createElement('span'));
+                    runStatus.appendChild(document.createTextNode(` ${filled}/3 fields ready`));
+                }
             } else {
                 setConsoleText(`All set${nameVal ? `, ${nameVal}` : ''}! Hit Execute to send`);
+                if (runStatus) {
+                    runStatus.textContent = '';
+                    runStatus.appendChild(document.createElement('span'));
+                    runStatus.appendChild(document.createTextNode(' Ready to execute!'));
+                }
             }
         };
 
         [nameInput, emailInput, messageInput].forEach(el => {
             if (el) el.addEventListener('input', updateConsole);
+        });
+    }
+
+    // --- One-Click Email Copy Button + Contact Spotlight ---
+    const copyEmailBtn = document.getElementById('copy-email-btn');
+    if (copyEmailBtn) {
+        let copyTimer = null;
+        copyEmailBtn.addEventListener('click', async () => {
+            const email = copyEmailBtn.getAttribute('data-copy') || 'idipakgupta2006@gmail.com';
+            const icon = copyEmailBtn.querySelector('i');
+            const label = copyEmailBtn.querySelector('.copy-label');
+            try {
+                await navigator.clipboard.writeText(email);
+            } catch {
+                const temp = document.createElement('textarea');
+                temp.value = email;
+                temp.style.position = 'fixed';
+                temp.style.opacity = '0';
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                temp.remove();
+            }
+            clearTimeout(copyTimer);
+            copyEmailBtn.classList.add('is-copied');
+            if (icon) icon.className = 'fa-solid fa-check';
+            if (label) label.textContent = 'Copied!';
+            copyTimer = setTimeout(() => {
+                copyEmailBtn.classList.remove('is-copied');
+                if (icon) icon.className = 'fa-regular fa-copy';
+                if (label) label.textContent = 'Copy';
+            }, 2000);
         });
     }
 
@@ -1366,7 +1437,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { passive: true });
     }
 
-    document.querySelectorAll('.skill-code-card, .timeline-card, .achievement-card').forEach(card => {
+    document.querySelectorAll('.skill-code-card, .timeline-card, .achievement-card, .contact-info').forEach(card => {
         card.addEventListener('mousemove', (e) => {
             const rect = card.getBoundingClientRect();
             card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
